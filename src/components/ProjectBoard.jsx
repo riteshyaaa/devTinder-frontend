@@ -7,6 +7,8 @@ const ProjectBoard = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [postError, setPostError] = useState("");
+  const [applyError, setApplyError] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -41,6 +43,7 @@ const ProjectBoard = () => {
     e.preventDefault();
     if (!formData.title.trim()) return;
 
+    setPostError("");
     setSubmitting(true);
     try {
       const payload = {
@@ -58,13 +61,14 @@ const ProjectBoard = () => {
       setFormData({ title: "", description: "", techStack: "", lookingFor: "" });
       setShowForm(false);
     } catch (err) {
-      setError(getErrorMessage(err));
+      setPostError(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleApply = async (projectId) => {
+    setApplyError(null);
     setApplyingTo(projectId);
     try {
       await applyToProject(projectId);
@@ -76,7 +80,7 @@ const ProjectBoard = () => {
         )
       );
     } catch (err) {
-      setError(getErrorMessage(err));
+      setApplyError({projectId, message:getErrorMessage(err)});
     } finally {
       setApplyingTo(null);
     }
@@ -90,25 +94,20 @@ const ProjectBoard = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-mono font-semibold mb-2">
-            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-            </svg>
-            Collaborative Projects
-          </div>
+
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             Project Board
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Post project ideas and find collaborators to build together
+            Browse open projects or invite developers to join yours.
           </p>
         </div>
-        <button
-          onClick={() => setShowForm(!showForm)}
+        {(showForm || projects.length > 0) && <button
+          onClick={() => {setPostError(""); setShowForm(!showForm)}}
           className={`px-4 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 shrink-0 ${
             showForm
               ? "bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300"
-              : "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-md shadow-indigo-600/30"
+              : "bg-ember-600 hover:bg-ember-700 text-white shadow-md shadow-black/10"
           }`}
         >
           {showForm ? (
@@ -126,7 +125,7 @@ const ProjectBoard = () => {
               <span>Post Project</span>
             </>
           )}
-        </button>
+        </button>}
       </div>
 
       {/* Create Project Form - Glass Modal */}
@@ -143,12 +142,12 @@ const ProjectBoard = () => {
               Project Title <span className="text-rose-400">*</span>
             </label>
             <input
-              id="project-title"
+              autoFocus id="project-title"
               type="text"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="e.g. Real-time Collaborative Code Editor"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ember-500 transition-colors"
               required
             />
           </div>
@@ -162,7 +161,7 @@ const ProjectBoard = () => {
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe what you're building, the current stage, and your vision..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-colors resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ember-500 transition-colors resize-none"
               rows={3}
             />
           </div>
@@ -177,7 +176,7 @@ const ProjectBoard = () => {
               value={formData.techStack}
               onChange={(e) => setFormData({ ...formData, techStack: e.target.value })}
               placeholder="React, Node.js, Socket.IO, MongoDB"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ember-500 transition-colors"
             />
           </div>
 
@@ -191,14 +190,15 @@ const ProjectBoard = () => {
               value={formData.lookingFor}
               onChange={(e) => setFormData({ ...formData, lookingFor: e.target.value })}
               placeholder="e.g. Backend developer, UI/UX designer, DevOps engineer"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ember-500 transition-colors"
             />
           </div>
 
+          {postError && <p role="alert">{postError}</p>}
           <button
             type="submit"
             disabled={submitting || !formData.title.trim()}
-            className="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:from-slate-700 disabled:to-slate-700 text-white text-sm font-semibold shadow-md shadow-indigo-600/30 disabled:shadow-none transition-all flex items-center justify-center gap-2"
+            className="w-full px-4 py-2.5 rounded-xl bg-ember-600 hover:bg-ember-700 disabled:from-slate-700 disabled:to-slate-700 text-white text-sm font-semibold shadow-md shadow-black/10 disabled:shadow-none transition-all flex items-center justify-center gap-2"
           >
             {submitting ? (
               <>
@@ -219,12 +219,7 @@ const ProjectBoard = () => {
 
       {/* Projects List */}
       {projects.length === 0 ? (
-        <EmptyState
-          icon="📋"
-          title="No projects yet"
-          description="Be the first to post a project idea and find collaborators!"
-          action={{ label: "Post a Project", onClick: () => setShowForm(true) }}
-        />
+        !showForm && <EmptyState image="/build.png" title="No projects yet" description="Invite developers to help with your first project." action={{label:"Create a project",onClick:()=>setShowForm(true)}} />
       ) : (
         <div className="space-y-4">
           {projects.map((project) => {
@@ -237,18 +232,18 @@ const ProjectBoard = () => {
             return (
               <div
                 key={project._id || project.id}
-                className="group relative rounded-2xl bg-brand-surface/70 hover:bg-brand-surface/95 border border-white/5 hover:border-indigo-500/30 p-5 transition-all duration-200 backdrop-blur-md shadow-lg shadow-black/20"
+                className="group relative rounded-2xl bg-brand-surface/70 hover:bg-brand-surface/95 border border-white/5 hover:border-ember-500/30 p-5 transition-all duration-200 backdrop-blur-md shadow-lg shadow-black/20"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start gap-3 mb-2">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-                        <svg className="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <div className="w-10 h-10 rounded-xl bg-ember-500/10 border border-ember-500/30 flex items-center justify-center shrink-0">
+                        <svg className="w-5 h-5 text-ember-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
                         </svg>
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-bold text-base text-white group-hover:text-violet-300 transition-colors">
+                        <h3 className="font-bold text-base text-white group-hover:text-ember-300 transition-colors">
                           {project.title}
                         </h3>
                         {project.owner && (
@@ -275,7 +270,7 @@ const ProjectBoard = () => {
                         {project.techStack.map((tech) => (
                           <span
                             key={tech}
-                            className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20"
+                            className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-ember-500/10 text-ember-300 border border-ember-500/20"
                           >
                             {tech}
                           </span>
@@ -285,7 +280,7 @@ const ProjectBoard = () => {
 
                     {project.lookingFor && (
                       <div className="flex items-start gap-2 mt-3 px-3 py-2 rounded-lg bg-white/5 border border-white/5">
-                        <svg className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <svg className="w-4 h-4 text-ember-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                         </svg>
                         <div className="flex-1">
@@ -309,14 +304,15 @@ const ProjectBoard = () => {
                     )}
                   </div>
 
+                  {applyError?.projectId === project._id && <p role="alert">{applyError.message}</p>}
                   {!isOwner && (
                     <button
                       onClick={() => handleApply(project._id)}
-                      disabled={hasApplied || applyingTo === project._id}
+                      disabled={hasApplied || Boolean(applyingTo)}
                       className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shrink-0 ${
                         hasApplied
                           ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 cursor-default"
-                          : "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-md shadow-indigo-600/30"
+                          : "bg-ember-600 hover:bg-ember-700 text-white shadow-md shadow-black/10"
                       }`}
                     >
                       {applyingTo === project._id ? (
@@ -336,7 +332,7 @@ const ProjectBoard = () => {
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
-                          <span>I'm Interested</span>
+                          <span>I&rsquo;m interested</span>
                         </>
                       )}
                     </button>
