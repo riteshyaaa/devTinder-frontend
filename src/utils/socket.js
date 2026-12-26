@@ -9,13 +9,17 @@ let socket = null;
  * Reuses the same socket across the app for online status, typing, etc.
  */
 export const getSocket = () => {
-  if (!socket || !socket.connected) {
+  if (!socket) {
     socket = io(BASE_URL, {
       withCredentials: true,
       autoConnect: true,
       reconnection: true,
-      reconnectionAttempts: 5,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
+    });
+    socket.on("sessionExpired", () => window.location.replace("/login"));
+    socket.on("disconnect", reason => {
+      if (reason === "io server disconnect") socket = null;
     });
   }
   return socket;
