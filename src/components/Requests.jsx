@@ -1,14 +1,16 @@
+import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import useRequests from "../hooks/useRequests";
 import { ListSkeleton, ErrorState, EmptyState } from "./Shimmer";
 import Avatar from "./Avatar";
 
 const Requests = () => {
-  const { requests, loading, error, getRequests, reviewRequest, retry } = useRequests();
+  const navigate = useNavigate();
+  const { requests, loading, error, getRequests, reviewRequest, pending, reviewError, retry } = useRequests();
 
   useEffect(() => {
     getRequests();
-  }, []);
+  }, [getRequests]);
 
   if (loading && !requests) {
     return <ListSkeleton count={3} />;
@@ -21,10 +23,9 @@ const Requests = () => {
   if (!requests || requests.length === 0) {
     return (
       <EmptyState
-        icon="📬"
-        title="No pending requests"
-        description="When other developers send you a connection request, you'll see them listed here ready for your review."
-        action={{ label: "Explore Developers", onClick: () => (window.location.href = "/") }}
+        title="No pending requests" image="/connect.png"
+        description="New connection requests will appear here."
+        action={{ label: "Explore Developers", onClick: () => navigate("/feed") }}
       />
     );
   }
@@ -33,11 +34,8 @@ const Requests = () => {
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-300 text-xs font-mono font-semibold mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" />
-          Pending Approvals
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
           Connection Requests
         </h1>
         <p className="text-xs sm:text-sm text-slate-400">
@@ -48,12 +46,12 @@ const Requests = () => {
       {/* Requests list */}
       <div className="space-y-3.5">
         {requests.map((request) => {
-          const { firstName, lastName, age, gender, photoUrl, about, skills, _id } =
+          const { firstName, lastName, age, gender, photoUrl, about, skills } =
             request.fromUserId || {};
 
           return (
             <div
-              className="group relative rounded-2xl bg-brand-surface/80 hover:bg-brand-surface border border-white/5 hover:border-violet-500/30 p-4 sm:p-5 transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 backdrop-blur-md shadow-lg shadow-black/20"
+              className="group relative rounded-2xl bg-brand-surface/80 hover:bg-brand-surface border border-white/5 hover:border-ember-500/30 p-4 sm:p-5 transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 backdrop-blur-md shadow-lg shadow-black/20"
               key={request._id}
             >
               <div className="flex items-start sm:items-center gap-4 min-w-0">
@@ -70,6 +68,7 @@ const Requests = () => {
                       {firstName} {lastName}
                     </h3>
                   </div>
+                  {reviewError?.requestId === request._id && <p role="alert">{reviewError.message}</p>}
                   {age && gender && (
                     <p className="text-xs text-slate-400 mt-0.5">
                       {age} • {gender}
@@ -104,6 +103,7 @@ const Requests = () => {
               <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5 w-full sm:w-auto justify-end">
                 <button
                   className="px-4 py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 border border-rose-500/30 text-xs font-semibold transition-all flex items-center gap-1.5"
+                  disabled={Boolean(pending)}
                   onClick={() => reviewRequest("rejected", request._id)}
                   aria-label={`Reject connection request from ${firstName}`}
                 >
@@ -113,7 +113,8 @@ const Requests = () => {
                   <span>Ignore</span>
                 </button>
                 <button
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-md shadow-black/10 transition-all flex items-center gap-1.5"
+                  disabled={Boolean(pending)}
                   onClick={() => reviewRequest("accepted", request._id)}
                   aria-label={`Accept connection request from ${firstName}`}
                 >

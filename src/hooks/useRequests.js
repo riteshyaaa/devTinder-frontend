@@ -14,6 +14,8 @@ import {
 const useRequests = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(null);
+  const [reviewError, setReviewError] = useState(null);
   const requests = useSelector((store) => store.requests);
   const dispatch = useDispatch();
 
@@ -36,13 +38,17 @@ const useRequests = () => {
 
   const reviewRequest = useCallback(
     async (status, requestId) => {
+      setPending(requestId);
+      setReviewError(null);
       try {
         await reviewConnectionRequest(status, requestId);
         dispatch(removeRequest(requestId));
         return { success: true };
       } catch (err) {
-        setError(getErrorMessage(err));
+        setReviewError({requestId, message:getErrorMessage(err)});
         return { success: false, error: getErrorMessage(err) };
+      } finally {
+        setPending(null);
       }
     },
     [dispatch]
@@ -59,7 +65,7 @@ const useRequests = () => {
     error,
     clearError,
     getRequests,
-    reviewRequest,
+    reviewRequest, pending, reviewError,
     retry,
   };
 };
