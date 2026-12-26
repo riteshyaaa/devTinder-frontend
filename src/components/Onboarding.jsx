@@ -5,14 +5,14 @@ import { useDispatch } from "react-redux";
 import { updateProfile, getErrorMessage } from "../services/api";
 import { addUser } from "../utils/userSlice";
 import { validatePhotoUrl, validateAbout } from "../utils/validators";
-import Logo from "./ui/Logo";
+
 
 const STEPS = [
   { key: "welcome", title: "Welcome to DevTinder", subtitle: "Build your developer profile in under 2 minutes" },
-  { key: "photo", title: "Add a Profile Photo", subtitle: "A photo increases connection response rates by 3x" },
-  { key: "about", title: "Engineering Bio", subtitle: "Highlight your focus, interests, and collaboration goals" },
+  { key: "photo", title: "Add a Profile Photo", subtitle: "Help collaborators recognize you" },
+  { key: "about", title: "About you", subtitle: "Highlight your focus, interests, and collaboration goals" },
   { key: "skills", title: "Core Tech Stack", subtitle: "Select up to 10 technologies you work with" },
-  { key: "done", title: "Profile Ready", subtitle: "Your developer profile is primed for matchmaking" },
+  { key: "done", title: "Profile Ready", subtitle: "You’re ready to explore developers" },
 ];
 
 const SKILL_OPTIONS = [
@@ -113,21 +113,21 @@ const Onboarding = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-brand-dark relative overflow-hidden">
-      {/* Background ambient glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[500px] bg-gradient-to-tr from-violet-600/10 via-cyan-500/10 to-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
+
+
 
       <div className="w-full max-w-xl relative z-10">
-        <div className="rounded-3xl bg-brand-surface border border-white/10 p-6 sm:p-10 shadow-2xl shadow-violet-950/40 backdrop-blur-xl">
+        <div className="rounded-3xl bg-brand-surface border border-white/10 p-6 sm:p-10 shadow-2xl shadow-black/10 backdrop-blur-xl">
           {/* Header Step Pills */}
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Logo size="sm" showText={false} />
+                <img src="/favicon.svg" width="34" height="24" alt="DevTinder" className="bg-white rounded p-1" />
                 <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
-                  Onboarding Progress
+                  Profile setup
                 </span>
               </div>
-              <span className="text-xs font-mono text-cyan-400 font-bold">
+              <span className="text-xs font-mono text-ember-400 font-bold">
                 Step {step + 1} of {totalSteps}
               </span>
             </div>
@@ -139,7 +139,7 @@ const Onboarding = () => {
                   key={s.key}
                   className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
                     idx <= step
-                      ? "bg-gradient-to-r from-violet-500 to-cyan-400 shadow-sm shadow-violet-500/50"
+                      ? "bg-ember-600 hover:bg-ember-700 shadow-sm shadow-black/10"
                       : "bg-white/10"
                   }`}
                 />
@@ -161,19 +161,15 @@ const Onboarding = () => {
               {/* Step 0: Welcome */}
               {step === 0 && (
                 <div className="flex flex-col items-center justify-center flex-1 text-center py-6">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-violet-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-600/30 mb-6">
-                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
-                    </svg>
-                  </div>
+                  <img className="mb-6 pixel-art" src="/pair.png" width="204" height="143" alt="" />
                   <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">{currentStep.title}</h2>
                   <p className="text-slate-300 text-sm mt-2 max-w-md leading-relaxed">
-                    Set up your engineering identity so complementary developers, pair-programming partners, and co-founders can find you.
+                    Add a photo, a short bio, and your skills so other developers can get to know you.
                   </p>
                   <div className="mt-8">
                     <button
                       onClick={nextStep}
-                      className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-sm shadow-xl shadow-violet-600/30 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
+                      className="px-8 py-3.5 rounded-xl bg-ember-600 hover:bg-ember-700 text-white font-bold text-sm shadow-xl shadow-black/10 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
                     >
                       <span>Get Started</span>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -207,8 +203,8 @@ const Onboarding = () => {
                         }}
                         placeholder="https://images.unsplash.com/photo-..."
                         className={`w-full px-4 py-2.5 rounded-xl bg-white/5 border ${
-                          error ? "border-rose-500" : "border-white/10 focus:border-violet-500"
-                        } text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-violet-500 transition-colors`}
+                          error ? "border-rose-500" : "border-white/10 focus:border-ember-500"
+                        } text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-ember-500 transition-colors`}
                       />
                       {error && <p className="text-rose-400 text-xs mt-1">{error}</p>}
                     </div>
@@ -216,7 +212,7 @@ const Onboarding = () => {
                     {/* Preview */}
                     {photoUrl && !error && (
                       <div className="flex justify-center pt-2">
-                        <div className="w-24 h-24 rounded-2xl overflow-hidden ring-2 ring-violet-500/60 shadow-lg bg-slate-900">
+                        <div className="w-24 h-24 rounded-2xl overflow-hidden ring-2 ring-ember-500/60 shadow-lg bg-slate-900">
                           <img
                             src={photoUrl}
                             alt="Profile preview"
@@ -240,7 +236,7 @@ const Onboarding = () => {
                       </button>
                       <button
                         onClick={handlePhotoNext}
-                        className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs transition-colors shadow-md shadow-violet-600/30"
+                        className="px-5 py-2.5 rounded-xl bg-ember-600 hover:bg-ember-500 text-white font-semibold text-xs transition-colors shadow-md shadow-black/10"
                       >
                         Continue &rarr;
                       </button>
@@ -274,8 +270,8 @@ const Onboarding = () => {
                       }}
                       placeholder="Passionate full-stack developer focusing on distributed systems and React performance. Seeking collaborators for open-source developer tooling..."
                       className={`w-full h-28 px-4 py-3 rounded-xl bg-white/5 border ${
-                        error ? "border-rose-500" : "border-white/10 focus:border-violet-500"
-                      } text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-violet-500 transition-colors resize-none`}
+                        error ? "border-rose-500" : "border-white/10 focus:border-ember-500"
+                      } text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-ember-500 transition-colors resize-none`}
                     />
                     {error && <p className="text-rose-400 text-xs mt-1">{error}</p>}
                   </div>
@@ -290,7 +286,7 @@ const Onboarding = () => {
                       </button>
                       <button
                         onClick={handleAboutNext}
-                        className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs transition-colors shadow-md shadow-violet-600/30"
+                        className="px-5 py-2.5 rounded-xl bg-ember-600 hover:bg-ember-500 text-white font-semibold text-xs transition-colors shadow-md shadow-black/10"
                       >
                         Continue &rarr;
                       </button>
@@ -305,7 +301,7 @@ const Onboarding = () => {
                   <div className="text-center mb-6">
                     <h2 className="text-xl font-bold text-white">{currentStep.title}</h2>
                     <p className="text-xs text-slate-400 mt-1">
-                      {currentStep.subtitle} <span className="text-cyan-400 font-mono font-bold">({skills.length}/10 selected)</span>
+                      {currentStep.subtitle} <span className="text-ember-400 font-mono font-bold">({skills.length}/10 selected)</span>
                     </p>
                   </div>
 
@@ -319,7 +315,7 @@ const Onboarding = () => {
                           onClick={() => handleSkillToggle(skill)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-medium transition-all ${
                             isSelected
-                              ? "bg-violet-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/40"
+                              ? "bg-ember-600 text-white shadow-md shadow-black/10 border border-ember-400/40"
                               : "bg-white/5 text-slate-300 border border-white/10 hover:border-white/20 hover:text-white"
                           }`}
                           aria-pressed={isSelected}
@@ -341,7 +337,7 @@ const Onboarding = () => {
                       </button>
                       <button
                         onClick={nextStep}
-                        className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs transition-colors shadow-md shadow-violet-600/30"
+                        className="px-5 py-2.5 rounded-xl bg-ember-600 hover:bg-ember-500 text-white font-semibold text-xs transition-colors shadow-md shadow-black/10"
                       >
                         Continue &rarr;
                       </button>
@@ -353,7 +349,7 @@ const Onboarding = () => {
               {/* Step 4: Done */}
               {step === 4 && (
                 <div className="flex flex-col items-center justify-center flex-1 text-center py-4">
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/20 mb-4">
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-lg shadow-black/10 mb-4">
                     <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
@@ -375,7 +371,7 @@ const Onboarding = () => {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-400 font-mono">Tech Stack:</span>
-                      <span className="font-semibold text-cyan-300 font-mono">{skills.length > 0 ? `${skills.length} skills selected` : "None selected"}</span>
+                      <span className="font-semibold text-ember-300 font-mono">{skills.length > 0 ? `${skills.length} skills selected` : "None selected"}</span>
                     </div>
                   </div>
 
@@ -392,7 +388,7 @@ const Onboarding = () => {
                     <button
                       onClick={handleFinish}
                       disabled={saving}
-                      className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 transition-all disabled:opacity-50 flex items-center gap-2"
+                      className="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-lg shadow-black/10 transition-all disabled:opacity-50 flex items-center gap-2"
                     >
                       {saving ? (
                         <>
