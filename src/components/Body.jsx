@@ -1,4 +1,5 @@
-import { useState } from "react";
+import "./workspace.css";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Footer from "./Footer";
@@ -6,7 +7,7 @@ import NavBar from "./NavBar";
 import ToastNotifications from "./ToastNotifications";
 import IncomingCallBanner from "./IncomingCallBanner";
 import VideoCall from "./VideoCall";
-import useAuth from "../hooks/useAuth";
+import { useSelector } from "react-redux";
 import useNotifications from "../hooks/useNotifications";
 import { getSocket } from "../utils/socket";
 
@@ -14,11 +15,20 @@ import { getSocket } from "../utils/socket";
  * Body — Main app layout with animated page transitions and global notification/call layer.
  */
 const Body = () => {
-  const { user } = useAuth();
+  const userId = useSelector((state) => state.user?._id);
+  return <SessionLayout key={userId ?? "public"} />;
+};
+
+const SessionLayout = () => {
+  const user = useSelector((state) => state.user);
   const { toasts, dismissToast, incomingCall, dismissIncomingCall } =
     useNotifications();
   const [activeVideoCall, setActiveVideoCall] = useState(null);
   const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [location.pathname]);
 
   const handleAcceptIncomingCall = () => {
     if (!incomingCall) return;
@@ -48,9 +58,9 @@ const Body = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className={user ? "workspace flex flex-col min-h-screen" : "public flex flex-col min-h-screen"}>
       <NavBar />
-      <main className="flex-1 pb-8">
+      <main className="flex-1" data-page={location.pathname.split("/")[1]}>
         {/* Animated Page Transitions */}
         <AnimatePresence mode="wait">
           <motion.div
