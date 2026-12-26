@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
@@ -25,7 +26,7 @@ const ProfileAnalytics = lazy(() => import("./components/ProfileAnalytics"));
 function App() {
   return (
     <ErrorBoundary>
-      <Provider store={appStore}>
+      <MotionConfig reducedMotion="user"><Provider store={appStore}>
         <BrowserRouter basename="/">
           <AuthInitializer>
             <Suspense fallback={<Spinner text="Loading..." />}>
@@ -124,7 +125,7 @@ function App() {
             </Suspense>
           </AuthInitializer>
         </BrowserRouter>
-      </Provider>
+      </Provider></MotionConfig>
     </ErrorBoundary>
   );
 }
