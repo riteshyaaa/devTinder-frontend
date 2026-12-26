@@ -1,281 +1,75 @@
-# DevTinder — Frontend
+# DevTinder · Frontend
 
-**Discover developers. Build connections. Create together.**
+DevTinder helps developers find collaborators by skill, experience, and location. Browse profiles, send a connection request, then start a conversation or video call once the other developer accepts.
 
-DevTinder is a modern developer networking and collaboration platform that enables developers to discover talent, form meaningful connections through skill-based matching, and collaborate in real-time through integrated chat, video calling, project boards, and coding challenges.
+[Backend and API](https://github.com/riteshyaaa/dev-tinder-backend) · [Engineering guide](https://github.com/riteshyaaa/dev-tinder-backend/blob/main/docs/DevTinder.md) · [Design system](DESIGN.md) · [Product notes](PRODUCT.md)
 
----
+## Run locally
 
-## Architecture Overview
+Use Node.js 20 or newer and npm. Start the [backend](https://github.com/riteshyaaa/dev-tinder-backend#run-locally) first. In a second terminal, run the following from a new checkout.
 
-DevTinder frontend is built as a production-grade, SaaS-style single-page application (SPA) leveraging modern React patterns, Redux Toolkit for state management, Socket.IO for real-time features, and PeerJS for WebRTC peer-to-peer video calling.
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                       DevTinder Frontend                          │
-│                                                                    │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐           │
-│  │   React 18   │  │ Redux Toolkit │  │ React Router │           │
-│  │   Vite 6.0   │  │    v2.5.4     │  │    v7.0.2    │           │
-│  └──────────────┘  └──────────────┘  └──────────────┘           │
-│                                                                    │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │               State Management (Redux)                    │   │
-│  │  • userSlice          • notificationSlice                 │   │
-│  │  • feedSlice          • connectionSlice                   │   │
-│  │  • requestSlice                                           │   │
-│  └──────────────────────────────────────────────────────────┘   │
-│                                                                    │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │             Real-Time Communication Layer                 │   │
-│  │  • Socket.IO Client (Messages, Typing, Calls)            │   │
-│  │  • PeerJS (WebRTC Video/Audio, Screen Share)             │   │
-│  └──────────────────────────────────────────────────────────┘   │
-│                                                                    │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │                   REST API Client                         │   │
-│  │  • Axios (with credentials, base URL, interceptors)      │   │
-│  │  • JWT Cookies (httpOnly, secure, SameSite=Lax)          │   │
-│  └──────────────────────────────────────────────────────────┘   │
-│                                                                    │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │                Design System & Styling                    │   │
-│  │  • Tailwind CSS v3.4                                      │   │
-│  │  • DaisyUI v4.12 (24 themes)                              │   │
-│  │  • Framer Motion v11 (scroll, gestures, animations)      │   │
-│  │  • Custom Glassmorphism Tokens                            │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└──────────────────────────────────────────────────────────────────┘
-                             ↓ ↑
-┌──────────────────────────────────────────────────────────────────┐
-│                   DevTinder Backend (Express)                     │
-│       REST APIs + Socket.IO + MongoDB + Cloudinary + JWT          │
-└──────────────────────────────────────────────────────────────────┘
+```sh
+git clone https://github.com/riteshyaaa/devTinder-frontend.git
+cd devTinder-frontend
+npm ci
+npm run dev -- --strictPort
 ```
 
----
+Open [localhost:5173](http://localhost:5173). The default configuration connects to the API and Socket.IO at `http://localhost:3000`. No frontend environment file is required with these defaults.
 
-## Tech Stack
+To use another backend, set its origin in `.env.local` and restart Vite.
 
-| Layer | Technology | Version | Purpose |
-|-------|-----------|---------|---------|
-| **UI Framework** | React | 18.3.1 | Component-based UI |
-| **Build Tool** | Vite | 6.0.9 | Fast dev server, optimized builds |
-| **State Management** | Redux Toolkit | 2.5.4 | Global state (user, feed, connections, requests) |
-| **Routing** | React Router DOM | 7.0.2 | Client-side routing, protected routes |
-| **Styling** | Tailwind CSS | 3.4.16 | Utility-first CSS framework |
-| **Component Library** | DaisyUI | 4.12.14 | Pre-built Tailwind components, 24 themes |
-| **Animations** | Framer Motion | 11.15.0 | Scroll triggers, drag gestures, page transitions |
-| **HTTP Client** | Axios | 1.7.9 | REST API calls with interceptors |
-| **Real-Time Chat** | Socket.IO Client | 4.8.1 | WebSocket messaging, typing indicators, read receipts |
-| **Video/Audio** | PeerJS | 1.5.5 | WebRTC peer-to-peer calling, screen sharing |
-| **Form Validation** | validator | 13.12.0 | Email, password, phone number validation |
-| **Media Upload** | Cloudinary (custom integration) | N/A | Profile photo, attachment uploads |
-
----
-
-## Feature Matrix
-
-| Feature | Components | Backend APIs | Socket Events | Description |
-|---------|-----------|--------------|---------------|-------------|
-| **Authentication** | `Login.jsx` | `/auth/signUp`, `/auth/login`, `/auth/logout` | — | JWT-based authentication with httpOnly cookies |
-| **Developer Discovery** | `Feed.jsx`, `SwipeableCard.jsx`, `FeedFilter.jsx` | `/feed` | — | Tinder-style swipe interface with skill-based filtering |
-| **Connection Management** | `Connections.jsx`, `Requests.jsx` | `/request/send`, `/request/review`, `/request/status` | — | Send, accept, ignore, and view connection requests |
-| **Real-Time Chat** | `Chat.jsx` | `/chat/:userId` | `sendMessage`, `typing`, `messageRead` | One-on-one messaging with typing indicators and read receipts |
-| **Video/Audio Calling** | `VideoCall.jsx` | — | `startCall`, `endCall`, `answerCall`, `callRejected` | WebRTC peer-to-peer calling with screen share |
-| **Profile Management** | `Profile.jsx`, `EditProfile.jsx`, `Onboarding.jsx` | `/profile/view`, `/profile/edit`, `/profile/photo` | — | View, edit, and upload profile photos |
-| **Collaborative Projects** | `ProjectBoard.jsx` | `/projects` (planned) | — | Post project ideas, find collaborators |
-| **Coding Challenges** | `CodingChallenges.jsx` | `/challenges` (planned) | — | Weekly algorithm challenges with streak tracking |
-| **Activity Feed** | `ActivityFeed.jsx` | `/activity` (planned) | — | Developer status updates and quick posts |
-| **Profile Analytics** | `ProfileAnalytics.jsx` | `/analytics` (planned) | — | Views, match rate, response rate, visibility score (demo data) |
-| **GitHub Integration** | `GitHubConnect.jsx` (planned) | `/github/connect` (planned) | — | Link GitHub, showcase repos, contributions |
-| **Notifications** | `NavBar.jsx` (dropdown), Redux `notificationSlice` | — | `notification` | Real-time match, message, and request notifications |
-
----
-
-## Design System Tokens
-
-
-
-## Environment Variables
-
-Create a `.env` file in the `devTinder-frontend/` directory:
-
-```bash
-# Backend API base URL
-VITE_API_URL=http://localhost:3000
-
-# Cloudinary configuration (for profile photo uploads)
-VITE_CLOUDINARY_CLOUD_NAME=your_cloud_name_here
-VITE_CLOUDINARY_UPLOAD_PRESET=your_unsigned_preset_here
+```dotenv
+VITE_BASE_URL=http://localhost:3000
 ```
 
-**Important Notes:**
-- All environment variables in Vite must be prefixed with `VITE_` to be exposed to the client.
-- The Cloudinary upload preset must be **unsigned** for direct client-side uploads.
-- Never commit `.env` files to version control. Use `.env.example` as a template.
+Use the same hostname throughout. The backend's `CORS_ORIGIN` must match the frontend URL including its port. Keep database credentials and signing secrets on the server. Vite exposes `VITE_*` values to browsers.
 
----
+## Try the complete connection flow
 
-## Setup Instructions
+1. Open the app in two separate browser profiles, or use a regular window and a private window. Two regular tabs share a login.
+2. Create a different account in each window. Complete onboarding and add a few skills.
+3. In the first account, open **Discover** and send interest to the second account. In the second account, open **Requests** and accept.
+4. Open **Connections** in both windows and select the other developer. Send a message and react to it. **Sent** means the server saved it, **Delivered** means the recipient's chat received it, and **Read** means it appeared in the visible conversation.
+5. Try a call from the conversation. Allow camera and microphone access. For a call between devices, use a secure browser context. The current WebRTC configuration uses STUN only, so some networks may prevent a direct connection.
 
-### Prerequisites
-- **Node.js** v18.x or higher
-- **npm** v9.x or higher
-- **Git**
-- A running DevTinder backend instance (see `dev-tinder-backend/README.md`)
+## Explore the app
 
-### Installation
+| Screen | What you can do |
+| --- | --- |
+| [Home](http://localhost:5173/) | Explore the illustrated journey, sample profiles and Gig Atlas demonstration. These examples do not create real connections. |
+| `/login`, `/onboarding`, `/profile` | Register, sign in, edit your profile and goals, add portfolio projects, and import public GitHub details. |
+| `/feed` | Filter profiles, send interest, skip, undo recent skips, or start a 30-minute boost. Daily quotas are 50 regular swipes and three Super Likes, resetting at midnight UTC. |
+| `/requests`, `/connections` | Review incoming requests and find accepted contacts. |
+| `/chat/:targetId` | Load older messages, send text or images, react, see typing and read indicators, and start calls. JPEG, PNG, WebP and GIF images are limited to 600 KB. |
+| `/projects`, `/activity` | Post open projects, apply to join a team, publish updates, and like or unlike posts. |
+| `/challenges` | Submit a solution to an open challenge. The server stores submissions without executing or grading them. |
+| `/analytics` | Review incoming interest, matches, answered chats, lifetime feed appearances and recent activity. |
 
-1. **Clone the repository** (if not already cloned):
-   ```bash
-   git clone <repository-url>
-   cd DevTinder/devTinder-frontend
-   ```
+## How the frontend works
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+React 18 and React Router render the application. Redux Toolkit holds shared account and feed state. Tailwind CSS, custom stylesheets, local fonts and Framer Motion provide the visual system. The app respects the browser's reduced-motion preference.
 
-3. **Configure environment variables**:
-   ```bash
-   cp .env.example .env
-   # Edit .env with your backend URL and Cloudinary credentials
-   ```
+| Start here | Responsibility |
+| --- | --- |
+| [App.jsx](src/App.jsx) and [Body.jsx](src/components/Body.jsx) | Routes, shared layout, account changes and incoming calls |
+| [useAuth.js](src/hooks/useAuth.js) and [appStore.jsx](src/utils/appStore.jsx) | Restore the cookie session, reset account data and coordinate logout across tabs |
+| [api.js](src/services/api.js) | Credentialed Axios requests, CSRF header, cancellation and HTTP errors |
+| [useFeed.js](src/hooks/useFeed.js) | Filter requests, server quotas, boost timing and undo history |
+| [socket.js](src/utils/socket.js), [Chat.jsx](src/components/Chat.jsx) and [VideoCall.jsx](src/components/VideoCall.jsx) | Shared Socket.IO connection, message reconciliation, receipts and browser WebRTC |
+| [LandingPage.jsx](src/components/LandingPage.jsx) and [landing/](src/components/landing/) | Interactive demonstrations, motion and pixel artwork |
 
-4. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
-   The app will run at `http://localhost:5173` by default.
+## Commands and troubleshooting
 
-5. **Verify backend connection**:
-   - Ensure the backend is running at the URL specified in `VITE_API_URL`.
-   - The frontend will attempt to authenticate on load and redirect to `/login` if no session exists.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite with hot reload |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Create the production bundle in `dist/` |
+| `npm run preview` | Serve the most recent build locally. Set the backend origin allowlist to match the preview URL. |
 
----
+- **Login keeps redirecting** — Check [backend health](http://localhost:3000/health), then compare the browser origin with `CORS_ORIGIN`. An initial 401 from `/profile/view` is expected before signing in.
+- **No profiles appear** — Clear filters and check that another account exists without a previous request or connection. The [backend fixture guide](https://github.com/riteshyaaa/dev-tinder-backend#optional-test-data) explains how to create a test network.
+- **A message is unconfirmed** — Keep the draft and retry after reconnecting. An unchanged retry uses the same client message ID to avoid duplicate saves.
 
-## Available Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start Vite development server with hot module replacement (HMR) |
-| `npm run build` | Build production bundle (output: `dist/`) |
-| `npm run preview` | Preview production build locally |
-| `npm run lint` | Run ESLint to check code quality (if configured) |
-
----
-
-## Project Structure
-
-```
-devTinder-frontend/
-├── public/
-│   ├── favicon.svg                 # Vector brand favicon
-│   ├── devtinder-logo.svg          # Static brand logo asset
-│   └── manifest.json               # PWA manifest (theme color, icons)
-├── src/
-│   ├── app/
-│   │   └── store.js                # Redux store configuration
-│   ├── assets/                     # Static images, icons (if any)
-│   ├── components/
-│   │   ├── ui/
-│   │   │   └── Logo.jsx            # Custom brand logo component
-│   │   ├── landing/                # Modular landing page sections
-│   │   │   ├── Hero.jsx
-│   │   │   ├── CapabilitiesGrid.jsx
-│   │   │   ├── HowItWorks.jsx
-│   │   │   ├── DiscoveryShowcase.jsx
-│   │   │   ├── ChatShowcase.jsx
-│   │   │   ├── VideoShowcase.jsx
-│   │   │   ├── ProjectShowcase.jsx
-│   │   │   ├── GithubShowcase.jsx
-│   │   │   ├── ChallengesShowcase.jsx
-│   │   │   └── FinalCTA.jsx
-│   │   ├── ActivityFeed.jsx        # Developer status posts
-│   │   ├── Body.jsx                # App shell (renders all routes)
-│   │   ├── Chat.jsx                # Real-time chat component
-│   │   ├── CodingChallenges.jsx    # Weekly challenges
-│   │   ├── Connections.jsx         # Connections list
-│   │   ├── EditProfile.jsx         # Profile editing form
-│   │   ├── ErrorBoundary.jsx       # Error boundary wrapper
-│   │   ├── Feed.jsx                # Swiping feed container
-│   │   ├── FeedFilter.jsx          # Skill/experience filters
-│   │   ├── Footer.jsx              # Global footer
-│   │   ├── LandingPage.jsx         # Landing page composition
-│   │   ├── Login.jsx               # Auth (Login + Signup)
-│   │   ├── MatchModal.jsx          # Match celebration modal
-│   │   ├── NavBar.jsx              # Global navigation bar
-│   │   ├── Onboarding.jsx          # Multi-step onboarding flow
-│   │   ├── Profile.jsx             # User profile view
-│   │   ├── ProfileAnalytics.jsx    # Analytics dashboard
-│   │   ├── ProjectBoard.jsx        # Collaborative projects
-│   │   ├── Requests.jsx            # Connection requests inbox
-│   │   ├── Shimmer.jsx             # Loading skeletons
-│   │   ├── SwipeableCard.jsx       # Single swipeable card
-│   │   ├── ThemeToggle.jsx         # DaisyUI theme switcher
-│   │   ├── ToastNotifications.jsx  # Toast notifications (if standalone)
-│   │   └── VideoCall.jsx           # WebRTC video call UI
-│   ├── hooks/
-│   │   ├── useAuth.js              # Authentication hook
-│   │   ├── useConnections.js       # Connections hook
-│   │   ├── useFeed.js              # Feed hook
-│   │   ├── useInfiniteScroll.js    # Infinite scroll pagination
-│   │   ├── useNotifications.js     # Notification management
-│   │   └── useRequests.js          # Requests hook
-│   ├── redux/
-│   │   ├── connectionSlice.js      # Connections state slice
-│   │   ├── feedSlice.js            # Feed state slice
-│   │   ├── notificationSlice.js    # Notifications state slice
-│   │   ├── requestSlice.js         # Requests state slice
-│   │   └── userSlice.js            # User state slice
-│   ├── services/
-│   │   ├── api.js                  # Axios instance, REST API calls
-│   │   ├── cloudinary.js           # Cloudinary upload helper
-│   │   ├── peerService.js          # PeerJS initialization, call logic
-│   │   └── socketService.js        # Socket.IO client, event handlers
-│   ├── utils/
-│   │   ├── constants.js            # App-wide constants
-│   │   └── validators.js           # Form validation helpers
-│   ├── App.jsx                     # Root component (wraps ErrorBoundary, Router)
-│   ├── index.css                   # Global styles, design tokens
-│   └── main.jsx                    # Vite entry point (ReactDOM render)
-├── .env.example                    # Example environment variables
-├── .gitignore
-├── eslint.config.js                # ESLint configuration
-├── index.html                      # HTML entry point
-├── package.json
-├── postcss.config.js               # PostCSS configuration (Tailwind)
-├── README.md                       # This file
-├── tailwind.config.js              # Tailwind + DaisyUI configuration
-└── vite.config.js                  # Vite configuration
-```
-
-
-## Contributing
-
-Contributions are welcome! Please follow these guidelines:
-
-1. **Fork the repository** and create a feature branch (`feature/your-feature-name`).
-2. **Follow the existing code style**: Use Prettier/ESLint configurations.
-3. **Test your changes**: Verify no regressions in core flows (login, swiping, chat, video).
-4. **Write meaningful commit messages**: Use conventional commits (e.g., `feat:`, `fix:`, `docs:`).
-5. **Submit a pull request** with a clear description of changes and motivation.
-
----
-
-## License
-
-This project is licensed under the **MIT License**. See `LICENSE` file for details.
-
----
-
-## Support & Community
-
-- **Issues**: Report bugs or request features via GitHub Issues
-- **Discussions**: Join community discussions for Q&A and feature ideas
-
----
-
-**Built with ❤️ by Ritesh Yadav, for developers.**
+See the [browser and concurrency results](https://github.com/riteshyaaa/dev-tinder-backend/blob/main/docs/DevTinder.md#runtime-verification-on-26-december-2026) for the tested scenarios and coverage limits.
