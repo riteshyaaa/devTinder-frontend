@@ -4,14 +4,14 @@ import { updateProfile, getErrorMessage } from "../services/api";
 import { addUser } from "../utils/userSlice";
 
 const LOOKING_FOR_OPTIONS = [
-  { value: "pair-programming", label: "Pair Programming Partner", emoji: "👥" },
-  { value: "co-founder", label: "Co-founder", emoji: "🚀" },
-  { value: "mentor", label: "Mentor", emoji: "🧑‍🏫" },
-  { value: "mentee", label: "Mentee", emoji: "🎓" },
-  { value: "hackathon-buddy", label: "Hackathon Buddy", emoji: "⚡" },
-  { value: "open-source", label: "Open Source Contributor", emoji: "🌍" },
-  { value: "networking", label: "Networking", emoji: "🤝" },
-  { value: "job-referral", label: "Job Referral", emoji: "💼" },
+  { value: "pair-programming", label: "Pair Programming Partner" },
+  { value: "co-founder", label: "Co-founder" },
+  { value: "mentor", label: "Mentor" },
+  { value: "mentee", label: "Mentee" },
+  { value: "hackathon-buddy", label: "Hackathon Buddy" },
+  { value: "open-source", label: "Open Source Contributor" },
+  { value: "networking", label: "Networking" },
+  { value: "job-referral", label: "Job Referral" },
 ];
 
 /**
@@ -50,13 +50,13 @@ const LookingForSection = ({ user }) => {
   };
 
   const hasChanged =
-    JSON.stringify(selected.sort()) !== JSON.stringify((user?.lookingFor || []).sort());
+    selected.length !== (user.lookingFor?.length || 0) || selected.some(item => !user.lookingFor?.includes(item));
 
   return (
-    <div className="bg-base-200 rounded-lg p-4 mb-6">
-      <h3 className="font-semibold text-lg mb-2">🎯 Looking For</h3>
+    <div id="goals" className="bg-base-200 rounded-lg p-4 mb-6">
+      <h3 className="font-semibold text-lg mb-2">Looking for</h3>
       <p className="text-xs opacity-60 mb-3">
-        Select up to 3 — this helps others know what you're here for.
+        Choose up to three ways you want to collaborate.
       </p>
 
       <div className="flex flex-wrap gap-2">
@@ -70,17 +70,18 @@ const LookingForSection = ({ user }) => {
               className={`btn btn-sm gap-1 ${
                 isSelected ? "btn-primary" : "btn-outline"
               }`}
+              disabled={saving || (!isSelected && selected.length >= 3)}
               aria-pressed={isSelected}
               aria-label={option.label}
             >
-              <span aria-hidden="true">{option.emoji}</span>
+              {isSelected && <span aria-hidden="true">✓</span>}
               {option.label}
             </button>
           );
         })}
       </div>
 
-      {error && <p className="text-error text-xs mt-2">{error}</p>}
+      {error && <p role="alert" className="text-error text-xs mt-2">{error}</p>}
 
       {hasChanged && (
         <button

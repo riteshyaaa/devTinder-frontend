@@ -55,6 +55,7 @@ const PortfolioSection = ({ user }) => {
   };
 
   const handleRemove = async (id) => {
+    setError("");
     const updated = projects.filter((p) => p.id !== id);
     try {
       const res = await updateProfile({ portfolio: updated });
@@ -66,9 +67,9 @@ const PortfolioSection = ({ user }) => {
   };
 
   return (
-    <div className="bg-base-200 rounded-lg p-4 mb-6">
+    <div id="portfolio" className="bg-base-200 rounded-lg p-4 mb-6">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-lg">📂 Portfolio Projects</h3>
+        <h3 className="font-semibold text-lg">Portfolio projects</h3>
         {projects.length < 5 && (
           <button
             onClick={() => setShowForm(!showForm)}
@@ -79,7 +80,7 @@ const PortfolioSection = ({ user }) => {
         )}
       </div>
 
-      {/* Project List */}
+      {error && <p role="alert" className="text-error">{error}</p>}
       {projects.length === 0 && !showForm && (
         <p className="text-sm opacity-60">
           No projects pinned yet. Add your best work to showcase to other developers!
@@ -187,7 +188,7 @@ const PortfolioSection = ({ user }) => {
             />
           </div>
 
-          {error && <p className="text-error text-xs">{error}</p>}
+
 
           <button
             onClick={handleAdd}
