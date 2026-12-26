@@ -1,6 +1,6 @@
 import { useCallback, useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addFeed, removeUserFromFeed } from "../utils/feedSlice";
+import { addFeed, removeUserFromFeed, restoreProfile } from "../utils/feedSlice";
 import {
   fetchFeed,
   sendConnectionRequest,
@@ -9,74 +9,75 @@ import {
   undoLastSwipe,
   getErrorMessage,
 } from "../services/api";
-import { getSwipeData, recordSwipe as recordSwipeAction, getRemaining } from "../utils/rateLimiter";
+import { updateUsage } from "../utils/userSlice";
 
 const MAX_UNDO_HISTORY = 3;
 const DAILY_SUPER_LIKES = 3;
-const DAILY_SWIPE_LIMIT = 50;
+
 
 /**
  * Custom hook for feed logic.
  *
  * Features:
- * - Feed fetching with filters + advanced sorting (completeness, activity, fair exposure)
+ * - Feed fetching with filters + advanced sorting (boost priority and recent activity)
  * - Swipe: interested / ignored
  * - Super Like: limited daily (3/day), shows high interest to the other user
  * - Boost: 30-min profile visibility boost
  * - Multi-undo: revert last 3 ignored swipes
  */
 const useFeed = () => {
+  const account = useSelector((state) => state.user);
+  const accountId = account._id;
+
+  const boostKey = "devtinder-boost-end:" + accountId;
+  const [undoError, setUndoError] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState({ skills: [], experienceLevel: "", location: "", smartMatch: false });
   const [undoHistory, setUndoHistory] = useState([]);
   const [undoLoading, setUndoLoading] = useState(false);
-  const [swipesRemaining, setSwipesRemaining] = useState(getRemaining());
-  const [superLikesRemaining, setSuperLikesRemaining] = useState(() => {
-    const stored = localStorage.getItem("devtinder-superlikes");
-    if (stored) {
-      const { count, date } = JSON.parse(stored);
-      if (date === new Date().toDateString()) return count;
-    }
-    return DAILY_SUPER_LIKES;
-  });
+  const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
+  useEffect(() => {
+    const timer = setInterval(() => setDay(new Date().toISOString().slice(0, 10)), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const usage = account.dailyUsage?.day === day ? account.dailyUsage : {};
+  const swipesRemaining = 50 - (usage.swipes || 0);
+  const superLikesRemaining = DAILY_SUPER_LIKES - (usage.superLikes || 0);
   const [boostActive, setBoostActive] = useState(false);
   const [boostEndTime, setBoostEndTime] = useState(null);
   const feed = useSelector((store) => store.feed);
   const dispatch = useDispatch();
+  const latestFeedRequest = useRef(0);
   const undoHistoryRef = useRef([]);
 
   const clearError = useCallback(() => setError(""), []);
 
-  // Persist super likes count
-  const updateSuperLikes = (count) => {
-    setSuperLikesRemaining(count);
-    localStorage.setItem(
-      "devtinder-superlikes",
-      JSON.stringify({ count, date: new Date().toDateString() })
-    );
-  };
+  const syncUsage = useCallback(response => {
+    if (response?.data?.usage) dispatch(updateUsage({ accountId, usage: response.data.usage }));
+  }, [dispatch, accountId]);
 
   const getFeed = useCallback(
     async (forceRefresh = false, customFilters = null) => {
       if (feed && !forceRefresh && !customFilters) return;
       setError("");
+      const request = ++latestFeedRequest.current;
       setLoading(true);
       try {
         const activeFilters = customFilters || filters;
         // Add advanced sort params — backend handles prioritization
         const params = {
           ...activeFilters,
-          sortBy: "smart", // tells backend: completeness + recency + fair exposure
+          sortBy: "smart", // tells backend: active boosts first, then recent activity
         };
         const res = await fetchFeed(params);
-        dispatch(addFeed(res.data));
+        if (request === latestFeedRequest.current) dispatch(addFeed(res.data));
       } catch (err) {
-        if (err.response?.status !== 401) {
+        if (request === latestFeedRequest.current && err.response?.status !== 401) {
           setError(getErrorMessage(err));
         }
       } finally {
-        setLoading(false);
+        if (request === latestFeedRequest.current) setLoading(false);
       }
     },
     [feed, dispatch, filters]
@@ -84,23 +85,16 @@ const useFeed = () => {
 
   const handleSwipe = useCallback(
     async (status, userId) => {
-      // Rate limit check
-      if (swipesRemaining <= 0) {
-        setError("Daily swipe limit reached (50/day). Come back tomorrow!");
-        return { success: false, error: "Daily swipe limit reached" };
-      }
-
       const swipedUser = feed?.find((u) => u._id === userId);
       try {
         const res = await sendConnectionRequest(status, userId);
         dispatch(removeUserFromFeed(userId));
 
-        // Record swipe and update remaining count
-        recordSwipeAction();
-        setSwipesRemaining(getRemaining());
+        syncUsage(res);
 
         // Store in undo history (only "ignored" can be undone, max 3)
         if (status === "ignored" && swipedUser) {
+          setUndoError("");
           const newHistory = [{ user: swipedUser, status }, ...undoHistoryRef.current].slice(0, MAX_UNDO_HISTORY);
           undoHistoryRef.current = newHistory;
           setUndoHistory(newHistory);
@@ -109,11 +103,11 @@ const useFeed = () => {
         const isMatch = res.data?.isMatch || res.data?.data?.isMatch || false;
         return { success: true, isMatch };
       } catch (err) {
-        setError(getErrorMessage(err));
+        syncUsage(err.response);
         return { success: false, error: getErrorMessage(err) };
       }
     },
-    [dispatch, feed]
+    [dispatch, feed, syncUsage]
   );
 
   /**
@@ -123,21 +117,20 @@ const useFeed = () => {
   const handleSuperLike = useCallback(
     async (userId) => {
       if (superLikesRemaining <= 0) {
-        return { success: false, error: "No Super Likes remaining today. Resets at midnight!" };
+        return { success: false, error: "No Super Likes remaining today. Resets at midnight UTC!" };
       }
-      const swipedUser = feed?.find((u) => u._id === userId);
       try {
         const res = await sendSuperLike(userId);
         dispatch(removeUserFromFeed(userId));
-        updateSuperLikes(superLikesRemaining - 1);
+        syncUsage(res);
         const isMatch = res.data?.isMatch || res.data?.data?.isMatch || false;
         return { success: true, isMatch, isSuperLike: true };
       } catch (err) {
-        setError(getErrorMessage(err));
+        syncUsage(err.response);
         return { success: false, error: getErrorMessage(err) };
       }
     },
-    [dispatch, feed, superLikesRemaining]
+    [dispatch, syncUsage, superLikesRemaining]
   );
 
   /**
@@ -145,21 +138,21 @@ const useFeed = () => {
    */
   const handleBoost = useCallback(async () => {
     try {
-      await boostProfile();
+      const res = await boostProfile();
       setBoostActive(true);
-      const endTime = Date.now() + 30 * 60 * 1000; // 30 minutes
+      const endTime = Date.parse(res.data?.data?.boostExpiresAt) || Date.now() + 30 * 60 * 1000;
       setBoostEndTime(endTime);
-      localStorage.setItem("devtinder-boost-end", endTime.toString());
+      localStorage.setItem(boostKey, endTime.toString());
 
       return { success: true };
     } catch (err) {
       return { success: false, error: getErrorMessage(err) };
     }
-  }, []);
+  }, [boostKey]);
 
   // Check and manage existing boost timer on mount and when boostEndTime changes
   useEffect(() => {
-    const stored = localStorage.getItem("devtinder-boost-end");
+    const stored = localStorage.getItem(boostKey) || Date.parse(account.boostExpiresAt);
     let timerId = null;
 
     if (stored) {
@@ -171,19 +164,19 @@ const useFeed = () => {
         timerId = setTimeout(() => {
           setBoostActive(false);
           setBoostEndTime(null);
-          localStorage.removeItem("devtinder-boost-end");
+          localStorage.removeItem(boostKey);
         }, remaining);
       } else {
         setBoostActive(false);
         setBoostEndTime(null);
-        localStorage.removeItem("devtinder-boost-end");
+        localStorage.removeItem(boostKey);
       }
     }
 
     return () => {
       if (timerId) clearTimeout(timerId);
     };
-  }, [boostEndTime]);
+  }, [boostEndTime, boostKey, account.boostExpiresAt]);
 
   /**
    * Undo — reverts the most recent ignored swipe (up to last 3).
@@ -193,24 +186,28 @@ const useFeed = () => {
       return { success: false, error: "Nothing to undo" };
     }
 
+    if (undoLoading) return;
+    setUndoError("");
     setUndoLoading(true);
     const toUndo = undoHistoryRef.current[0];
     try {
       await undoLastSwipe(toUndo.user._id);
-    } catch {
-      // If backend doesn't support undo, still undo locally
+    } catch (err) {
+      const message = getErrorMessage(err);
+      setUndoError("Could not undo. " + message);
+      return { success: false, error: message };
+    } finally {
+      setUndoLoading(false);
     }
 
-    // Re-add user to feed
-    dispatch(addFeed(feed ? [toUndo.user, ...feed] : [toUndo.user]));
+    dispatch(restoreProfile(toUndo.user));
 
     // Remove from undo history
     const newHistory = undoHistoryRef.current.slice(1);
     undoHistoryRef.current = newHistory;
     setUndoHistory(newHistory);
-    setUndoLoading(false);
     return { success: true };
-  }, [dispatch, feed]);
+  }, [dispatch, undoLoading]);
 
   const updateFilters = useCallback(
     (newFilters) => {
@@ -238,6 +235,7 @@ const useFeed = () => {
     filters,
     undoHistory,
     undoLoading,
+    undoError,
     swipesRemaining,
     superLikesRemaining,
     boostActive,
