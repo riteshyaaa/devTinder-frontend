@@ -1,3 +1,5 @@
+import { useSelector } from "react-redux";
+import Avatar from "./Avatar";
 import { useState, useEffect, useCallback } from "react";
 import { motion, useMotionValue, useTransform, animate } from "framer-motion";
 
@@ -30,6 +32,8 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
     socialLinks,
     _id,
   } = user;
+  const ownSkills = useSelector(state => state.user?.skills);
+  const shared = (skills || []).filter(skill => ownSkills?.some(item => item.toLowerCase() === skill.toLowerCase()));
   const [exiting, setExiting] = useState(false);
 
   const x = useMotionValue(0);
@@ -53,10 +57,27 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
     ]
   );
 
+  const handleButtonSwipe = useCallback(async (status) => {
+    if (exiting) return;
+    setExiting(true);
+    const targetX = status === "interested" ? 600 : -600;
+    await animate(x, targetX, { duration: 0.3, ease: "easeOut" });
+    const result = await onSwipe(status, _id);
+    if (!result.success) {
+      await animate(x, 0, { duration: 0.2 });
+      setExiting(false);
+    }
+  }, [exiting, x, onSwipe, _id]);
+
   // Keyboard navigation: arrow keys to swipe
   const handleKeyDown = useCallback(
     (e) => {
-      if (exiting) return;
+      if (
+        exiting || e.defaultPrevented || e.repeat || e.isComposing ||
+        e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        e.target.isContentEditable ||
+        e.target.closest?.("input, textarea, select, button, a, [role='textbox'], [role='combobox'], [role='slider'], [role='dialog'], [role='button']")
+      ) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         handleButtonSwipe("interested");
@@ -65,7 +86,7 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
         handleButtonSwipe("ignored");
       }
     },
-    [exiting]
+    [exiting, handleButtonSwipe]
   );
 
   useEffect(() => {
@@ -78,39 +99,23 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
     const velocity = info.velocity.x;
 
     if (info.offset.x > threshold || velocity > 500) {
-      setExiting(true);
-      await animate(x, 600, { duration: 0.25, ease: "easeOut" });
-      if (onSwipe) await onSwipe("interested", _id);
+      await handleButtonSwipe("interested");
     } else if (info.offset.x < -threshold || velocity < -500) {
-      setExiting(true);
-      await animate(x, -600, { duration: 0.25, ease: "easeOut" });
-      if (onSwipe) await onSwipe("ignored", _id);
+      await handleButtonSwipe("ignored");
     } else {
       animate(x, 0, { type: "spring", stiffness: 600, damping: 30 });
     }
   };
 
-  const handleButtonSwipe = async (status) => {
-    if (exiting) return;
-    setExiting(true);
-    const targetX = status === "interested" ? 600 : -600;
-    await animate(x, targetX, { duration: 0.3, ease: "easeOut" });
-    if (onSwipe) await onSwipe(status, _id);
-  };
-
   return (
     <motion.div
-      className="relative flex flex-col items-center select-none rounded-3xl p-2"
+      className="relative flex flex-col items-center select-none rounded-3xl"
       style={{ backgroundColor: bgColor }}
       transition={{ duration: 0.1 }}
     >
-      {/* Card Stack Visual (subtle background depth) */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[330px] sm:w-[350px] h-[520px] bg-slate-800/40 border border-white/5 rounded-3xl opacity-20 scale-[0.92] blur-[1px] pointer-events-none" />
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-[350px] sm:w-[370px] h-[520px] bg-slate-800/60 border border-white/10 rounded-3xl opacity-40 scale-[0.96] pointer-events-none" />
-
       {/* Main Swipeable Card */}
       <motion.div
-        className="w-[360px] sm:w-[400px] bg-brand-surface/95 border border-white/10 shadow-2xl shadow-violet-950/40 backdrop-blur-xl cursor-grab active:cursor-grabbing relative z-10 rounded-3xl overflow-hidden flex flex-col"
+        className="w-full bg-brand-surface/95 border border-white/10 shadow-2xl shadow-black/10 backdrop-blur-xl cursor-grab active:cursor-grabbing relative z-10 rounded-3xl overflow-hidden flex flex-col"
         style={{ x, rotate, opacity }}
         drag={exiting ? false : "x"}
         dragConstraints={{ left: 0, right: 0 }}
@@ -122,7 +127,7 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
       >
         {/* Swipe Direction Overlay Badges */}
         <motion.div
-          className="absolute top-6 right-6 z-30 bg-emerald-500/90 text-white px-5 py-2 rounded-xl font-mono font-black text-sm tracking-wider border-2 border-emerald-400 rotate-12 shadow-xl shadow-emerald-500/40 flex items-center gap-1.5"
+          className="absolute top-6 right-6 z-30 bg-emerald-500/90 text-white px-5 py-2 rounded-xl font-mono font-black text-sm tracking-wider border-2 border-emerald-400 rotate-12 shadow-xl shadow-black/10 flex items-center gap-1.5"
           style={{ opacity: interestedOpacity }}
           aria-hidden="true"
         >
@@ -133,7 +138,7 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
         </motion.div>
 
         <motion.div
-          className="absolute top-6 left-6 z-30 bg-rose-500/90 text-white px-5 py-2 rounded-xl font-mono font-black text-sm tracking-wider border-2 border-rose-400 -rotate-12 shadow-xl shadow-rose-500/40 flex items-center gap-1.5"
+          className="absolute top-6 left-6 z-30 bg-rose-500/90 text-white px-5 py-2 rounded-xl font-mono font-black text-sm tracking-wider border-2 border-rose-400 -rotate-12 shadow-xl shadow-black/10 flex items-center gap-1.5"
           style={{ opacity: ignoreOpacity }}
           aria-hidden="true"
         >
@@ -144,16 +149,8 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
         </motion.div>
 
         {/* Profile Image & Badges */}
-        <div className="relative h-72 w-full overflow-hidden bg-slate-900">
-          <img
-            src={photoUrl}
-            alt={`${firstName} ${lastName}'s profile`}
-            className="w-full h-full object-cover pointer-events-none"
-            draggable="false"
-            onError={(e) => {
-              e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=60";
-            }}
-          />
+        <div className="discover-portrait relative h-60 sm:h-72 w-full overflow-hidden bg-slate-900">
+          <Avatar firstName={firstName} lastName={lastName} photoUrl={photoUrl} size="card" className="pointer-events-none" />
           {/* Gradient Overlay for Text Readability */}
           <div className="absolute inset-0 bg-gradient-to-t from-brand-surface via-transparent to-black/30 pointer-events-none" />
 
@@ -165,7 +162,7 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
                   ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
                   : availability === "busy"
                   ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
-                  : "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
+                  : "bg-ember-500/20 text-ember-300 border-ember-500/30"
               }`}>
                 ● {availability === "open" ? "Open to Pair" : availability === "busy" ? "Busy" : availability}
               </span>
@@ -189,7 +186,7 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
 
             {location && (
               <div className="flex items-center gap-1.5 text-xs text-slate-300 mt-0.5">
-                <svg className="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5 text-ember-400 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                 </svg>
@@ -201,23 +198,30 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
         </div>
 
         {/* Card Body */}
-        <div className="p-5 flex flex-col gap-3.5 flex-1 text-left">
+        <div className="discover-bio p-5 flex flex-col gap-3.5 flex-1 text-left">
           {/* About Bio */}
           {about && (
-            <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
+            <p className="text-xs text-slate-300 leading-relaxed">
               {about}
             </p>
           )}
 
           {/* Currently Building Pill */}
           {currentlyBuilding && (
-            <div className="px-3 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-300 text-xs flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse shrink-0" />
+            <div className="px-3 py-2 rounded-xl bg-ember-500/10 border border-ember-500/20 text-ember-300 text-xs flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-ember-400 animate-pulse shrink-0" />
               <div className="truncate">
-                <span className="font-mono font-bold text-[10px] uppercase text-violet-400 mr-1.5">Building:</span>
+                <span className="font-mono font-bold text-[10px] uppercase text-ember-400 mr-1.5">Building:</span>
                 <span className="text-slate-200">{currentlyBuilding}</span>
               </div>
             </div>
+          )}
+
+          {user.lookingFor?.length > 0 && (
+            <p className="discover-goals">
+              <strong>Looking for </strong>
+              {user.lookingFor.map(goal => goal.replaceAll("-", " ")).join(", ")}
+            </p>
           )}
 
           {/* Core Tech Stack Badges */}
@@ -227,17 +231,18 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">
                   Tech Stack
                 </span>
-                <span className="text-[10px] font-mono text-cyan-400">
-                  {skills.length} skills
+                <span className="text-[10px] font-mono text-ember-400">
+                  {shared.length ? shared.length + " in common" : skills.length + " skills"}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {skills.slice(0, 7).map((skill) => (
+                {[...shared, ...skills.filter(skill => !shared.includes(skill))].slice(0, 7).map((skill) => (
                   <span
                     key={skill}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-white/5 text-slate-200 border border-white/10 hover:border-violet-500/40 hover:bg-violet-500/10 transition-colors"
+                    data-shared={shared.includes(skill)}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-white/5 text-slate-200 border border-white/10 hover:border-ember-500/40 hover:bg-ember-500/10 transition-colors"
                   >
-                    {skill}
+                    {shared.includes(skill) && "\u2713 "}{skill}
                   </span>
                 ))}
                 {skills.length > 7 && (
@@ -250,7 +255,7 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
           )}
 
           {/* GitHub & Social Links Bar */}
-          <div className="pt-3 border-t border-white/5 flex items-center justify-between mt-auto">
+          <div className="profile-links flex items-center justify-between mt-auto">
             {github && github.username ? (
               <div className="flex items-center gap-2.5 text-xs text-slate-300">
                 <svg className="w-4 h-4 fill-slate-300 shrink-0" viewBox="0 0 24 24">
@@ -261,7 +266,7 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="font-mono font-semibold text-cyan-400 hover:text-cyan-300"
+                  className="font-mono font-semibold text-ember-400 hover:text-ember-300"
                 >
                   @{github.username}
                 </a>
@@ -270,9 +275,7 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
                 <span className="text-slate-500 font-mono">•</span>
                 <span className="font-mono text-amber-400">★ {github.totalStars || 0}</span>
               </div>
-            ) : (
-              <span className="text-xs text-slate-500 font-mono">Developer Profile</span>
-            )}
+            ) : null}
 
             {/* Social Icons */}
             {socialLinks && (socialLinks.linkedin || socialLinks.twitter || socialLinks.website) && (
@@ -308,62 +311,63 @@ const SwipeableCard = ({ user, onSwipe, onSuperLike, superLikesRemaining }) => {
       </motion.div>
 
       {/* Action Control Buttons */}
-      <div className="flex items-center gap-5 mt-6 z-10">
+      <div className="discover-actions">
         {/* Pass Button */}
         <button
           onClick={() => handleButtonSwipe("ignored")}
           disabled={exiting}
-          className="w-14 h-14 rounded-2xl bg-brand-surface border border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white hover:border-rose-500 shadow-lg shadow-rose-950/40 hover:scale-105 active:scale-95 transition-all flex items-center justify-center disabled:opacity-40"
+          className="w-14 h-14 rounded-2xl bg-brand-surface border border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white hover:border-rose-500 shadow-lg shadow-black/10 hover:scale-105 active:scale-95 transition-all flex items-center justify-center disabled:opacity-40"
           aria-label={`Pass on ${firstName}`}
           title="Pass (Left Arrow)"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
-        </button>
+        Pass</button>
 
         {/* Super Like Star Button */}
         <button
-          onClick={() => {
+          onClick={async () => {
             if (onSuperLike && !exiting) {
               setExiting(true);
-              onSuperLike(_id);
+              const result = await onSuperLike(_id);
+              if (!result.success) setExiting(false);
             }
           }}
           disabled={exiting || superLikesRemaining <= 0}
           className={`w-12 h-12 rounded-2xl border shadow-lg transition-all flex items-center justify-center ${
             superLikesRemaining > 0
-              ? "bg-brand-surface border-cyan-500/30 text-cyan-400 hover:bg-cyan-500 hover:text-white hover:border-cyan-500 shadow-cyan-950/40 hover:scale-105 active:scale-95"
+              ? "bg-brand-surface border-ember-500/30 text-ember-400 hover:bg-ember-500 hover:text-white hover:border-ember-500 shadow-black/10 hover:scale-105 active:scale-95"
               : "bg-brand-surface/50 border-white/5 text-slate-600 cursor-not-allowed opacity-40"
           }`}
           aria-label={`Super Like ${firstName} (${superLikesRemaining} remaining)`}
           title={
             superLikesRemaining > 0
-              ? `Super Like (${superLikesRemaining} left) — instantly notifies ${firstName}`
+              ? `Super Like (${superLikesRemaining} left) for ${firstName}`
               : "No Super Likes remaining today"
           }
         >
           <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
           </svg>
-        </button>
+        Super Like</button>
 
         {/* Connect Button */}
         <button
           onClick={() => handleButtonSwipe("interested")}
           disabled={exiting}
-          className="w-14 h-14 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-950/40 hover:scale-105 active:scale-95 transition-all flex items-center justify-center disabled:opacity-40"
+          className="w-14 h-14 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-lg shadow-black/10 hover:scale-105 active:scale-95 transition-all flex items-center justify-center disabled:opacity-40"
           aria-label={`Connect with ${firstName}`}
           title="Connect (Right Arrow)"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
           </svg>
-        </button>
+        Connect</button>
       </div>
 
       {/* Keyboard Shortcut Hints */}
-      <div className="mt-4 flex items-center gap-3 text-[11px] font-mono text-slate-400 z-10">
+      <div className="mt-4 hidden sm:flex items-center gap-3 text-[11px] font-mono text-slate-400 z-10">
         <span className="flex items-center gap-1">
           <kbd className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">←</kbd>
           <span>Pass</span>
