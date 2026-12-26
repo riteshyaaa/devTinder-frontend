@@ -702,8 +702,8 @@ const VideoCall = ({
           {/* Placeholder when not connected */}
           {callState !== "connected" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-4 bg-black/40 backdrop-blur-sm">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-500/20 to-cyan-500/20 border border-violet-500/30 flex items-center justify-center backdrop-blur-md shadow-2xl">
-                <svg className="w-12 h-12 text-violet-300" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+              <div className="w-24 h-24 rounded-full bg-ember-500/10 border border-ember-500/30 flex items-center justify-center backdrop-blur-md shadow-2xl">
+                <svg className="w-12 h-12 text-ember-300" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
                 </svg>
               </div>
@@ -712,12 +712,12 @@ const VideoCall = ({
                 <p className="text-sm text-amber-300 animate-pulse font-medium">Calling peer...</p>
               )}
               {(callState === "answering" || callState === "connecting") && (
-                <p className="text-sm text-cyan-300 animate-pulse font-medium">Connecting audio & video...</p>
+                <p className="text-sm text-ember-300 animate-pulse font-medium">Connecting audio & video...</p>
               )}
               {callState === "idle" && (
                 <button
                   onClick={handleStartCall}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold shadow-lg shadow-violet-600/30 transition-all flex items-center gap-2.5 mt-4"
+                  className="px-6 py-3 rounded-xl bg-ember-600 hover:bg-ember-700 text-white font-semibold shadow-lg shadow-black/10 transition-all flex items-center gap-2.5 mt-4"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
@@ -759,7 +759,7 @@ const VideoCall = ({
                 </span>
               )}
               {isScreenSharing && (
-                <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/90 text-white text-[10px] font-medium backdrop-blur-sm">
+                <span className="px-1.5 py-0.5 rounded-md bg-ember-500/90 text-white text-[10px] font-medium backdrop-blur-sm">
                   Sharing
                 </span>
               )}
@@ -780,7 +780,7 @@ const VideoCall = ({
               onClick={toggleMute}
               className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all ${
                 isMuted
-                  ? "bg-rose-500/90 hover:bg-rose-400 text-white shadow-lg shadow-rose-500/30"
+                  ? "bg-rose-500/90 hover:bg-rose-400 text-white shadow-lg shadow-black/10"
                   : "bg-white/10 hover:bg-white/20 text-white border border-white/10"
               }`}
               aria-label={isMuted ? "Unmute" : "Mute"}
@@ -802,7 +802,7 @@ const VideoCall = ({
               onClick={toggleVideo}
               className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all ${
                 isVideoOff
-                  ? "bg-rose-500/90 hover:bg-rose-400 text-white shadow-lg shadow-rose-500/30"
+                  ? "bg-rose-500/90 hover:bg-rose-400 text-white shadow-lg shadow-black/10"
                   : "bg-white/10 hover:bg-white/20 text-white border border-white/10"
               }`}
               aria-label={isVideoOff ? "Turn on camera" : "Turn off camera"}
@@ -824,7 +824,7 @@ const VideoCall = ({
               onClick={toggleScreenShare}
               className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all ${
                 isScreenSharing
-                  ? "bg-cyan-500/90 hover:bg-cyan-400 text-white shadow-lg shadow-cyan-500/30"
+                  ? "bg-ember-500/90 hover:bg-ember-400 text-white shadow-lg shadow-black/10"
                   : "bg-white/10 hover:bg-white/20 text-white border border-white/10"
               }`}
               aria-label={isScreenSharing ? "Stop sharing" : "Share screen"}
@@ -844,7 +844,7 @@ const VideoCall = ({
                 endCall(true);
                 onClose();
               }}
-              className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white shadow-lg shadow-rose-600/40 transition-all flex items-center justify-center"
+              className="w-12 h-12 rounded-xl bg-rose-500/20 text-white shadow-lg shadow-black/10 transition-all flex items-center justify-center"
               aria-label="End call"
               title="End call"
             >
