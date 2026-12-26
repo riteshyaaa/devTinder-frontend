@@ -153,7 +153,7 @@ const EditProfile = ({ user }) => {
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row justify-center items-start my-10 gap-8 px-4">
+      <div id="details" className="profile-editor flex flex-col lg:flex-row items-start my-8 gap-8">
         {/* Edit Form */}
         <div className="card bg-base-300 w-full max-w-lg shadow-xl">
           <form className="card-body" onSubmit={saveProfile} noValidate>
@@ -421,18 +421,17 @@ const EditProfile = ({ user }) => {
               {skills.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {skills.map((skill) => (
-                    <span
+                    <button type="button"
                       key={skill}
                       className="badge badge-primary gap-1 cursor-pointer hover:badge-error transition-colors"
                       onClick={() => handleSkillToggle(skill)}
-                      role="button"
                       aria-label={`Remove ${skill}`}
                     >
                       {skill}
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                       </svg>
-                    </span>
+                    </button>
                   ))}
                 </div>
               )}
@@ -467,7 +466,7 @@ const EditProfile = ({ user }) => {
 
             {/* Server Error */}
             {serverError && (
-              <div className="alert alert-error mt-2 py-2">
+              <div role="alert" className="alert alert-error mt-2 py-2">
                 <span>{serverError}</span>
               </div>
             )}
@@ -490,7 +489,7 @@ const EditProfile = ({ user }) => {
         </div>
 
         {/* Live Preview */}
-        <div className="hidden lg:block sticky top-20">
+        <div className="hidden lg:block lg:w-80 shrink-0 sticky top-20">
           <p className="text-center text-sm opacity-60 mb-2">Live Preview</p>
           <UserCard
             user={{ firstName, lastName, age, photoUrl, gender, about, skills }}
