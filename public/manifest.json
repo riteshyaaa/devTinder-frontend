@@ -4,8 +4,8 @@
   "description": "Discover developers. Build connections. Create together.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B1020",
-  "theme_color": "#7C3AED",
+  "background_color": "#fffaf0",
+  "theme_color": "#fffaf0",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [
