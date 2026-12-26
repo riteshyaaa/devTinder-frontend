@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -123,7 +124,7 @@ const MatchModal = ({ show, matchedUser, currentUser, onClose }) => {
 
           {/* Modal Container */}
           <motion.div
-            className="relative bg-brand-surface/95 border border-white/10 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl shadow-violet-950/60 overflow-hidden backdrop-blur-2xl"
+            className="relative bg-brand-surface/95 border border-white/10 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl shadow-black/10 overflow-hidden backdrop-blur-2xl"
             initial={{ scale: 0.85, y: 30, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.85, y: 30, opacity: 0 }}
@@ -134,7 +135,7 @@ const MatchModal = ({ show, matchedUser, currentUser, onClose }) => {
             aria-label="Mutual Developer Match!"
           >
             {/* Ambient Background Glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-gradient-to-r from-violet-600/30 via-pink-600/30 to-cyan-500/30 rounded-full blur-[60px] pointer-events-none" />
+
 
             <div className="relative z-10">
               {/* Badge */}
@@ -151,7 +152,7 @@ const MatchModal = ({ show, matchedUser, currentUser, onClose }) => {
                 transition={{ delay: 0.15 }}
               >
                 It&apos;s a{" "}
-                <span className="bg-gradient-to-r from-violet-400 via-pink-400 to-cyan-300 bg-clip-text text-transparent">
+                <span className="text-ember-400">
                   Pair Match!
                 </span>
               </motion.h2>
@@ -166,13 +167,9 @@ const MatchModal = ({ show, matchedUser, currentUser, onClose }) => {
                   initial={{ x: -40, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 300, delay: 0.2 }}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-2 ring-violet-500/80 shadow-xl shadow-violet-500/20 bg-slate-900"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-2 ring-ember-500/80 shadow-xl shadow-black/10 bg-slate-900"
                 >
-                  <img
-                    src={currentUser.photoUrl}
-                    alt={currentUser.firstName}
-                    className="w-full h-full object-cover"
-                  />
+                  <Avatar firstName={currentUser.firstName} lastName={currentUser.lastName} photoUrl={currentUser.photoUrl} size="tile" />
                 </motion.div>
 
                 {/* Connection Node Icon */}
@@ -180,7 +177,7 @@ const MatchModal = ({ show, matchedUser, currentUser, onClose }) => {
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 400, delay: 0.35 }}
-                  className="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-violet-600/30 shrink-0"
+                  className="w-10 h-10 rounded-xl bg-ember-600 hover:bg-ember-700 flex items-center justify-center text-white shadow-lg shadow-black/10 shrink-0"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
@@ -191,13 +188,9 @@ const MatchModal = ({ show, matchedUser, currentUser, onClose }) => {
                   initial={{ x: 40, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 300, delay: 0.2 }}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-2 ring-cyan-500/80 shadow-xl shadow-cyan-500/20 bg-slate-900"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-2 ring-ember-500/80 shadow-xl shadow-black/10 bg-slate-900"
                 >
-                  <img
-                    src={matchedUser.photoUrl}
-                    alt={matchedUser.firstName}
-                    className="w-full h-full object-cover"
-                  />
+                  <Avatar firstName={matchedUser.firstName} lastName={matchedUser.lastName} photoUrl={matchedUser.photoUrl} size="tile" />
                 </motion.div>
               </div>
 
@@ -211,7 +204,7 @@ const MatchModal = ({ show, matchedUser, currentUser, onClose }) => {
                     {sharedSkills.slice(0, 6).map((skill) => (
                       <span
                         key={skill}
-                        className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium bg-violet-500/20 text-violet-300 border border-violet-500/30"
+                        className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium bg-ember-500/20 text-ember-300 border border-ember-500/30"
                       >
                         {skill}
                       </span>
@@ -229,7 +222,7 @@ const MatchModal = ({ show, matchedUser, currentUser, onClose }) => {
               <div className="space-y-2.5">
                 <Link
                   to={`/chat/${matchedUser._id}`}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-xl shadow-violet-600/30 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-xl bg-ember-600 hover:bg-ember-700 text-white font-bold text-xs sm:text-sm shadow-xl shadow-black/10 transition-all flex items-center justify-center gap-2"
                   onClick={onClose}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">

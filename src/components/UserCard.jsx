@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import { useState } from "react";
 
 /**
@@ -15,16 +16,9 @@ const UserCard = ({ user, onSwipe }) => {
   };
 
   return (
-    <div className="w-full max-w-sm rounded-3xl bg-brand-surface border border-white/10 shadow-xl shadow-violet-950/20 overflow-hidden flex flex-col">
+    <div className="w-full max-w-sm rounded-3xl bg-brand-surface border border-white/10 shadow-xl shadow-black/10 overflow-hidden flex flex-col">
       <div className="relative h-60 w-full overflow-hidden bg-slate-900">
-        <img
-          src={photoUrl}
-          alt={`${firstName} ${lastName}`}
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=60";
-          }}
-        />
+        <Avatar firstName={firstName} lastName={lastName} photoUrl={photoUrl} size="card" />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-surface via-transparent to-black/30 pointer-events-none" />
 
         <div className="absolute bottom-3 left-4 right-4 z-10 pointer-events-none">
@@ -80,7 +74,7 @@ const UserCard = ({ user, onSwipe }) => {
               )}
             </button>
             <button
-              className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all disabled:opacity-40"
+              className="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-md shadow-black/10 transition-all disabled:opacity-40"
               onClick={() => handleSendRequest("interested")}
               disabled={!!actionLoading}
               aria-label={`Connect with ${firstName}`}
