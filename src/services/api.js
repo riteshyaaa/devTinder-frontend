@@ -6,8 +6,21 @@ const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000";
 const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
+  headers: { "X-DevTinder": "1" },
   timeout: 15000,
 });
+
+// Cancel outstanding requests before a previous session can repopulate Redux.
+let session = new AbortController();
+api.interceptors.request.use((config) => {
+  config.signal ??= session.signal;
+  return config;
+});
+
+export function endSession() {
+  session.abort();
+  session = new AbortController();
+}
 
 // Response interceptor for global error handling
 api.interceptors.response.use(
@@ -16,7 +29,7 @@ api.interceptors.response.use(
     // Handle 401 (unauthorized) globally - redirect to login
     if (error.response?.status === 401) {
       // Only redirect if not already on login page
-      if (!window.location.pathname.includes("/login")) {
+      if (!["/", "/login"].includes(window.location.pathname)) {
         window.location.href = "/login";
       }
     }
@@ -50,6 +63,7 @@ export const fetchFeed = (filters = {}) => {
   if (filters.skills?.length > 0) params.skills = filters.skills.join(",");
   if (filters.experienceLevel) params.experienceLevel = filters.experienceLevel;
   if (filters.location) params.location = filters.location;
+  if (filters.sortBy === "smart") params.sortBy = "smart";
   if (filters.smartMatch) params.smartMatch = "true";
   return api.get("/feed", { params });
 };
@@ -74,12 +88,15 @@ export const undoLastSwipe = (userId) =>
 
 // ==================== CHAT APIs ====================
 
-export const fetchChatHistory = (targetUserId) =>
-  api.get(`/chat/${targetUserId}`);
+export const fetchChatHistory = (targetUserId, before) =>
+  api.get(`/chat/${targetUserId}`, { params: { before } });
 
 // ==================== ACTIVITY / STORIES APIs ====================
 
 export const fetchActivityFeed = () => api.get("/activity/feed");
+
+export const setStoryLike = (id, liked) =>
+  api.put(`/activity/story/${id}/like`, { liked });
 
 export const createStory = (content) =>
   api.post("/activity/story", { content });
