@@ -18,13 +18,11 @@
  */
 import { useState } from "react";
 
-const COLORS = [
-  "bg-red-500", "bg-blue-500", "bg-green-500", "bg-purple-500",
-  "bg-pink-500", "bg-indigo-500", "bg-teal-500", "bg-orange-500",
-  "bg-cyan-500", "bg-emerald-500", "bg-violet-500", "bg-amber-500",
-];
+const COLORS = ["bg-ember-700", "bg-teal-800", "bg-slate-700"];
 
 const SIZE_CLASSES = {
+  card: "w-full h-full text-7xl",
+  tile: "w-full h-full text-2xl",
   xs: "w-8 h-8 text-xs",
   sm: "w-10 h-10 text-sm",
   md: "w-14 h-14 text-base",
@@ -48,7 +46,10 @@ const Avatar = ({
   isOnline,
   className = "",
 }) => {
-  const [imgError, setImgError] = useState(false);
+  const [failedUrl, setFailedUrl] = useState(null);
+  const url = photoUrl?.trim();
+  const fill = size === "card" || size === "tile";
+  const shape = fill ? "" : "rounded-full";
 
   // Generate initials (max 2 characters)
   const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || "?";
@@ -61,22 +62,23 @@ const Avatar = ({
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
   const dotSize = ONLINE_DOT_SIZES[size] || ONLINE_DOT_SIZES.md;
 
-  const showImage = photoUrl && !imgError;
+  const showImage = url && !url.includes("blank-profile-picture-973460") && url !== failedUrl;
 
   return (
-    <div className={`relative flex-shrink-0 ${className}`}>
+    <div className={`relative flex-shrink-0 ${sizeClass} ${className}`}>
       {showImage ? (
         <img
-          src={photoUrl}
+          src={url}
+          draggable={false}
           alt={`${firstName} ${lastName}'s profile photo`}
-          className={`${sizeClass} rounded-full object-cover`}
-          onError={() => setImgError(true)}
+          className={`block w-full h-full ${shape} object-cover object-center`}
+          onError={() => setFailedUrl(url)}
           loading="lazy"
         />
       ) : (
         <div
-          className={`${sizeClass} ${bgColor} rounded-full flex items-center justify-center text-white font-bold select-none`}
-          aria-label={`${firstName} ${lastName}'s avatar`}
+          className={`w-full h-full ${bgColor} ${shape} flex items-center justify-center text-white font-bold select-none`}
+          role="img" aria-label={`${firstName} ${lastName}'s avatar`}
         >
           {initials}
         </div>
@@ -88,7 +90,7 @@ const Avatar = ({
           className={`absolute bottom-0 right-0 ${dotSize} rounded-full border-base-200 ${
             isOnline ? "bg-success" : "bg-base-content/30"
           }`}
-          aria-label={isOnline ? "Online" : "Offline"}
+          role="img" aria-label={isOnline ? "Online" : "Offline"}
         />
       )}
     </div>
