@@ -16,7 +16,7 @@ const ProfileCompleteness = ({ user }) => {
       { key: "age", label: "Age", weight: 10 },
       { key: "gender", label: "Gender", weight: 10 },
       { key: "skills", label: "Tech skills", weight: 15, isArray: true },
-      { key: "lookingFor", label: "Looking for status", weight: 5 },
+      { key: "lookingFor", label: "Looking for status", weight: 5, isArray: true },
       { key: "portfolio", label: "Portfolio projects", weight: 5, isArray: true },
     ];
 
@@ -30,7 +30,7 @@ const ProfileCompleteness = ({ user }) => {
         } else {
           missingItems.push(field.label);
         }
-      } else if (user[field.key]) {
+      } else if (user[field.key] && !(field.key === "photoUrl" && user.photoUrl.includes("blank-profile-picture"))) {
         total += field.weight;
       } else {
         missingItems.push(field.label);
@@ -46,18 +46,13 @@ const ProfileCompleteness = ({ user }) => {
     return "progress-error";
   };
 
-  const getEmoji = () => {
-    if (percentage === 100) return "🎉";
-    if (percentage >= 80) return "🔥";
-    if (percentage >= 50) return "💪";
-    return "👀";
-  };
+
 
   return (
     <div className="bg-base-200 rounded-lg p-4 mb-6">
       <div className="flex items-center justify-between mb-2">
         <h3 className="font-medium text-sm">
-          {getEmoji()} Profile Completeness
+          Profile completeness
         </h3>
         <span className="text-sm font-bold">{percentage}%</span>
       </div>
@@ -74,9 +69,10 @@ const ProfileCompleteness = ({ user }) => {
           <p className="text-xs opacity-60 mb-1">Complete your profile by adding:</p>
           <div className="flex flex-wrap gap-1">
             {missing.slice(0, 4).map((item) => (
-              <span key={item} className="badge badge-outline badge-xs">
-                + {item}
-              </span>
+              <a key={item} className="profile-missing" href={
+                item === "Looking for status" ? "#goals" :
+                item === "Portfolio projects" ? "#portfolio" : "#details"
+              }>+ {item}</a>
             ))}
             {missing.length > 4 && (
               <span className="badge badge-outline badge-xs">
@@ -89,7 +85,7 @@ const ProfileCompleteness = ({ user }) => {
 
       {percentage === 100 && (
         <p className="text-xs text-success mt-2">
-          Your profile is complete! You'll get more visibility in the feed.
+          Your profile is complete.
         </p>
       )}
     </div>

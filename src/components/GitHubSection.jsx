@@ -14,7 +14,7 @@ import { addUser } from "../utils/userSlice";
  */
 const GitHubSection = ({ user }) => {
   const [username, setUsername] = useState(user?.github?.username || "");
-  const [githubData, setGithubData] = useState(user?.github || null);
+  const [githubData, setGithubData] = useState(user?.github?.username ? user.github : null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -22,7 +22,7 @@ const GitHubSection = ({ user }) => {
 
   // If user already has GitHub data, show it immediately
   useEffect(() => {
-    if (user?.github) {
+    if (user?.github?.username) {
       setGithubData(user.github);
       setUsername(user.github.username || "");
     }
@@ -38,16 +38,16 @@ const GitHubSection = ({ user }) => {
 
     try {
       const summary = await fetchGitHubSummary(username);
-      setGithubData(summary);
+
 
       // Save to backend profile
       setSaving(true);
       try {
         const res = await updateProfile({ github: summary });
         dispatch(addUser(res.data.data));
+        setGithubData(summary);
       } catch (err) {
-        // Still show data even if backend save fails
-        console.warn("Failed to save GitHub data to profile:", getErrorMessage(err));
+        setError("Could not save GitHub. " + getErrorMessage(err));
       } finally {
         setSaving(false);
       }
@@ -60,13 +60,17 @@ const GitHubSection = ({ user }) => {
   };
 
   const handleDisconnect = async () => {
-    setGithubData(null);
-    setUsername("");
+    setError("");
+    setSaving(true);
     try {
       const res = await updateProfile({ github: null });
       dispatch(addUser(res.data.data));
-    } catch {
-      // Silently fail
+      setGithubData(null);
+      setUsername("");
+    } catch (err) {
+      setError("Could not disconnect GitHub. " + getErrorMessage(err));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -97,7 +101,7 @@ const GitHubSection = ({ user }) => {
   };
 
   return (
-    <div className="bg-base-200 rounded-lg p-4 mb-6">
+    <div id="github" className="bg-base-200 rounded-lg p-4 mb-6">
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-lg flex items-center gap-2">
           <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
@@ -107,7 +111,7 @@ const GitHubSection = ({ user }) => {
         </h3>
         {githubData && (
           <button
-            onClick={handleDisconnect}
+            disabled={saving} onClick={handleDisconnect}
             className="btn btn-ghost btn-xs text-error"
           >
             Disconnect
@@ -148,13 +152,11 @@ const GitHubSection = ({ user }) => {
               )}
             </button>
           </div>
-          {error && (
-            <p className="text-error text-xs mt-1">{error}</p>
-          )}
+
         </div>
       )}
 
-      {/* GitHub Data Display */}
+      {error && <p role="alert" className="text-error">{error}</p>}
       {githubData && (
         <div className="space-y-4">
           {/* Profile Header */}
@@ -270,7 +272,7 @@ const GitHubSection = ({ user }) => {
 
           {/* Last synced info */}
           <p className="text-[10px] opacity-30 text-center">
-            Data from GitHub public API • Click "Connect" again to refresh
+            Public GitHub profile data
           </p>
         </div>
       )}
