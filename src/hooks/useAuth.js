@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { disconnectSocket } from "../utils/socket";
 import { addUser, removeUser } from "../utils/userSlice";
 import {
   setAuthInitializing,
@@ -12,6 +13,7 @@ import {
   loginUser,
   signUpUser,
   logoutUser,
+  endSession,
   fetchProfile,
   getErrorMessage,
 } from "../services/api";
@@ -125,12 +127,19 @@ const useAuth = () => {
     try {
       await logoutUser();
     } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      dispatch(removeUser());
-      dispatch(setUnauthenticated());
+      window.alert("Sign out was not confirmed. Please retry. " + getErrorMessage(err));
       setLoading(false);
-      navigate("/login");
+      return;
+    }
+    endSession();
+    disconnectSocket();
+    dispatch(setUnauthenticated());
+    navigate("/login");
+    setLoading(false);
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel("devtinder-auth");
+      channel.postMessage("logout");
+      channel.close();
     }
   }, [dispatch, navigate]);
 
