@@ -7,6 +7,10 @@ const feedSlice = createSlice({
     addFeed: (state, action) => {
       return action.payload;
     },
+    restoreProfile: (state, { payload }) => [
+      payload,
+      ...(state || []).filter((user) => user._id !== payload._id),
+    ],
     removeUserFromFeed: (state, action) => {
       if (!state || !Array.isArray(state)) return null;
       const newArray = state.filter((r) => r._id !== action.payload);
@@ -15,6 +19,6 @@ const feedSlice = createSlice({
   },
 });
 
-export const { addFeed, removeUserFromFeed } = feedSlice.actions;
+export const { addFeed, removeUserFromFeed, restoreProfile } = feedSlice.actions;
 
 export default feedSlice.reducer;
