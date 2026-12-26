@@ -40,7 +40,7 @@ const ToastNotifications = ({ toasts, onDismiss }) => {
   return (
     <div
       className="fixed top-16 right-4 z-[60] flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] pointer-events-none"
-      aria-live="polite"
+      role="region" aria-live="polite"
       aria-label="Notifications"
     >
       <AnimatePresence>
