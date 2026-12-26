@@ -61,7 +61,7 @@ const CodeBlock = ({ code, lang = "javascript" }) => {
         </button>
       </div>
       {/* Code content */}
-      <pre className="p-3.5 overflow-x-auto text-xs font-mono leading-relaxed text-violet-200 bg-transparent whitespace-pre-wrap break-all">
+      <pre className="p-3.5 overflow-x-auto text-xs font-mono leading-relaxed text-ember-200 bg-transparent whitespace-pre-wrap break-all">
         <code>{code}</code>
       </pre>
     </div>

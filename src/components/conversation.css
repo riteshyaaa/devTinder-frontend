@@ -1,0 +1,413 @@
+.activity-stream,
+.conversation {
+  --muted: #bdbbc4;
+  --edge: #454449;
+  --gutter: 24px;
+  margin: 20px auto 0;
+  width: min(760px, 94%);
+  color: #faf9f5;
+}
+.activity-stream > header,
+.activity-row header,
+.activity-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.activity-stream > header {
+  margin-bottom: 24px;
+}
+.activity-stream > header p {
+  color: var(--muted);
+}
+.activity-stream img[alt=""],
+.conversation img[alt=""] {
+  image-rendering: pixelated;
+}
+.activity-stream > header img {
+  width: 92px;
+}
+.activity-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 16px;
+  padding: 22px var(--gutter);
+}
+.activity-stream form,
+.conversation {
+  background: #252529;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+}
+.activity-stream form:focus-within {
+  border-color: #d88560;
+}
+.activity-stream textarea {
+  width: 100%;
+  display: block;
+  background: transparent;
+  line-height: 1.55;
+  padding: 8px 0;
+  resize: vertical;
+  min-height: 82px;
+  max-height: 45dvh;
+}
+.activity-stream textarea::placeholder,
+.chat-compose textarea::placeholder {
+  color: var(--muted);
+}
+.activity-tools {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  margin-top: 10px;
+}
+.activity-tools span,
+.activity-row time,
+.message-meta {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.activity-tools button,
+.conversation button[type="submit"],
+.conversation button[aria-label="Start video call"] {
+  background: #ff8959;
+  color: #201f25;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 18px;
+  height: 44px;
+  border-radius: 10px;
+  justify-content: center;
+}
+.activity-tools button:disabled,
+.conversation button[type="submit"]:disabled {
+  background: #444348;
+  color: #cbcacf;
+  opacity: 1;
+}
+.activity-tools button:enabled:hover,
+.conversation button[type="submit"]:enabled:hover,
+.conversation button[aria-label="Start video call"]:hover {
+  background: #ffa47d;
+}
+.activity-row [role="alert"],
+.activity-row small {
+  color: #ffb6a0;
+}
+.activity-posts {
+  margin-top: 14px;
+}
+.activity-posts article {
+  border-bottom: 1px solid var(--edge);
+}
+.activity-row h2 {
+  font: 700 18px/1.4 var(--display);
+}
+.activity-row time {
+  flex: none;
+}
+.activity-row p {
+  white-space: pre-wrap;
+  color: #e3e1e6;
+  line-height: 1.65;
+  margin: 5px 0 0;
+}
+.conversation {
+  width: min(900px, 94%);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 138px);
+  min-height: 340px;
+  overflow: hidden;
+}
+.conversation > header,
+.chat-compose {
+  padding: 14px var(--gutter);
+  flex: none;
+}
+.conversation > header > div:first-child,
+.conversation > header > div:first-child > div,
+.conversation > header > div:first-child > div > div:last-child {
+  min-width: 0;
+}
+.conversation > header a {
+  flex: none;
+}
+.conversation > header h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 18px;
+}
+.message-log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--gutter);
+  background: #1d1d21;
+}
+.message-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.message-row[data-own="true"] {
+  align-items: flex-end;
+}
+.message-meta,
+.message-line,
+.reaction-menu,
+.chat-compose {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  max-width: 100%;
+}
+.message-meta strong {
+  color: #f1eee8;
+  min-width: 0;
+}
+.message-meta time {
+  flex: none;
+}
+.message-meta span {
+  color: #ffb594;
+}
+.message-line {
+  align-items: flex-end;
+  width: 100%;
+}
+[data-own="true"] .message-line {
+  flex-direction: row-reverse;
+}
+.message-bubble {
+  min-width: 0;
+  max-width: min(74%, 580px);
+  padding: 11px 16px;
+  border-radius: 4px 16px 16px;
+  background: #35353c;
+  font-size: 16px;
+  line-height: 1.5;
+}
+[data-own="true"] .message-bubble {
+  background: #a83b15;
+  border-radius: 16px 4px 16px 16px;
+  color: white;
+}
+.message-bubble img {
+  width: min(280px, 100%);
+  object-fit: contain;
+}
+.reaction-toggle,
+.reaction-menu button {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  font-size: 16px;
+}
+.reaction-toggle {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.reaction-toggle:is(:hover, :focus-visible, [aria-expanded="true"]),
+.reaction-menu button:hover {
+  opacity: 1;
+  filter: none;
+  background: #46464c;
+}
+.reaction-menu {
+  flex-wrap: wrap;
+  background: #303036;
+  border: 1px solid var(--edge);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+}
+.chat-compose {
+  border-top: 1px solid var(--edge);
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+.chat-compose textarea {
+  display: block;
+  min-width: 0;
+  field-sizing: content;
+  resize: none;
+  line-height: 22px;
+  min-height: 44px;
+  max-height: min(25dvh, 160px);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.chat-compose button[type="button"] {
+  height: 44px;
+  width: 44px;
+}
+@media (max-width: 800px) {
+  .activity-stream,
+  .conversation {
+    --gutter: 15px;
+  }
+  .conversation {
+    width: 100%;
+    border-radius: 0;
+    margin: 0;
+    height: calc(100dvh - 65px);
+    border-inline: 0;
+  }
+  .conversation > header {
+    gap: 8px;
+  }
+  .conversation > header > div,
+  .conversation > header > div > div {
+    gap: 8px;
+  }
+  .conversation > header button[aria-label="Start video call"] {
+    padding: 0 12px;
+  }
+  .message-bubble {
+    max-width: calc(100% - 44px);
+    font-size: 15px;
+    padding: 10px 12px;
+  }
+  .chat-compose {
+    gap: 7px;
+  }
+  .chat-compose button[type="submit"] {
+    padding: 0 12px;
+  }
+  .activity-row {
+    gap: 11px;
+    padding-block: 18px;
+  }
+  .activity-stream > header img {
+    width: 62px;
+  }
+  .activity-row h2 {
+    font-size: 16px;
+    min-width: 0;
+  }
+  .activity-row time {
+    font-size: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .activity-stream > header p {
+    font-size: 14px;
+  }
+  .activity-row p {
+    font-size: 15px;
+  }
+  .chat-compose button[type="submit"] span {
+    display: none;
+  }
+  .chat-compose button[type="submit"] {
+    width: 44px;
+  }
+  .chat-compose button[type="submit"] svg {
+    width: 19px;
+    height: 19px;
+  }
+  .conversation > header h1 {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reaction-menu {
+    animation: reveal-reactions 0.14s ease-out;
+  }
+  @keyframes reveal-reactions {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
+.workspace .activity-stream textarea:focus,
+.workspace .chat-compose textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
+.activity-stream form:focus-within { border-color: #c8beb1 }
+.conversation .chat-compose {
+  margin: 12px var(--gutter) max(12px,env(safe-area-inset-bottom));
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid #56555e;
+  background: #19191d;
+  transition: border-color .16s ease;
+}
+.conversation .chat-compose:focus-within {border-color:#e7d8c2}
+.chat-compose textarea {background: transparent; color:#fffaf2; border:0; padding-inline:4px}
+.chat-compose button[type="button"] {background:transparent;border:none}
+.chat-compose button[type="button"]:hover {background:#343337}
+.conversation > header {background:#29282d}
+.message-log {
+  background-color:#1b1b20;
+  background-image:radial-gradient(#ffffff0b 1px, transparent 1px);
+  background-size:20px 20px;
+  overscroll-behavior:contain;
+}
+.chat-date {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font:600 12px var(--display);
+  color:#cec7bf;
+  margin:0 0 20px
+}
+.chat-date:before,.chat-date:after {content:"";height:1px;flex:1;background:#403f46}
+.message-group + .message-group {margin-top:20px}
+.message-group[data-grouped=true] {margin-top:6px}
+.message-row {position:relative;padding-left:43px}
+.message-row[data-own=true] {padding-left:0;padding-right:43px}
+.message-row .message-avatar {position:absolute;top:0;left:0}
+[data-own=true] .message-avatar {left:auto;right:0}
+.message-meta strong {color:#90e0ce;font-size:14px}
+[data-own=true] .message-meta strong {color:#ffbc95}
+.message-meta span,.message-meta time {font-size:12px;color:#b9b8c1}
+.message-bubble {background:#33333d;box-shadow:inset 0 0 0 1px #ffffff0c;border-radius:5px 16px 16px;max-width:min(78%,550px)}
+[data-own=true] .message-bubble {background:#ffe3cd;color:#271d19}
+.message-bubble:has(pre),[data-own=true] .message-bubble:has(pre) {background:#292933;color:#f9f6ee;padding:0}
+.message-bubble:has(pre)>div {margin:0}
+.message-actions {display:flex;align-items:center;flex:none}
+.message-like,.story-like {color:#c9c7cf;font-size:23px;line-height:1}
+.message-like {width:34px;height:34px}
+.message-like:is(:hover,[aria-pressed=true]),.story-like:is(:hover,[aria-pressed=true]) {color:#ff957c}
+.message-line {gap:4px}
+.message-row .reaction-menu {max-width:100%}
+.message-row button[aria-label*="reaction ("] {min-height:32px;font-size:14px}
+.story-like {display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:14px;font-weight:600;margin-top:5px}
+.story-like span:first-child {font-size:24px}
+@media(max-width:600px){
+  .conversation {--gutter:12px}
+  .message-row {padding-left:0}
+  .message-row[data-own=true]{padding-right:0}
+  .message-row .message-avatar {display:none}
+  .message-bubble {max-width:calc(100% - 72px)}
+  .conversation .chat-compose {margin-inline:8px;gap:3px}
+}
+.story-like, .message-like {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.story-like span:nth-child(2) {min-width: 5ch; text-align:left}
+.story-like span:first-child, .message-like span:first-child {
+  display:inline-grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  font-family:Arial,sans-serif;
+}
+.message-like {position:relative;display:grid;place-items:center}
+.message-like .peer-like {position:absolute;bottom:1px;right:0;font-size:14px;color:#ff957c}
+@media(prefers-reduced-motion:no-preference){
+  .message-like,.story-like {transition:color .12s ease}
+  .message-like:active span:first-child,.story-like:active span:first-child {transform:scale(.93)}
+}
